@@ -97,16 +97,28 @@ a{color:inherit;text-underline-offset:3px}
 .escala i{flex:1;font:700 11px/14px var(--t);text-align:center;color:#fff;text-shadow:0 0 3px #000,0 0 2px #000}
 .escala em{font:600 12px var(--t);padding-left:5px}
 
-/* Temps */
-#temps{border-top:1px solid var(--line);padding:8px 12px 10px;display:grid;gap:4px}
-#dies,#hores{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
-#dies button,#hores button{min-height:44px;position:relative;font:600 17px/1.1 var(--t);color:var(--mute)}
-#hores button{min-height:40px;font-weight:500;font-size:15px}
-#temps button[aria-pressed=true]{color:var(--ink);background:var(--soft)}
-/* La marca de GR (blanc i vermell) assenyala sempre el que tens triat */
-#temps button[aria-pressed=true]::after{content:"";position:absolute;inset:auto 0 0;height:8px;background:linear-gradient(var(--grwhite) 50%,var(--gr) 50%)}
-#hores{grid-template-columns:44px;}
-#play{color:var(--ink)!important}
+/* Temps: un sol fil que travessa els dies; amb un cim triat porta la previsió a sota */
+#temps{border-top:1px solid var(--line);display:flex;font-family:var(--t)}
+#etq{flex:none;width:44px;display:flex;flex-direction:column;border-right:1px solid var(--line);font-size:12px;font-weight:600;color:var(--mute);text-align:center}
+#play{height:48px;display:flex;align-items:center;justify-content:center;color:var(--ink)}
+#etq.ple #play{height:42px}
+#fil{position:relative;flex:1;display:flex;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+.dj{flex:none;border-right:2px solid var(--mute)}
+.dj>b{display:block;position:sticky;left:0;width:max-content;padding:0 6px;font-size:13px;line-height:18px}
+.hh{display:flex}
+#fil button{flex:none;width:40px;display:flex;flex-direction:column;align-items:stretch;text-align:center;font-weight:600;font-size:14px;color:var(--mute)}
+#fil button span,#etq span{display:block;height:var(--a);line-height:var(--a);white-space:nowrap;overflow:hidden}
+#fil button.nit{background:var(--soft)}
+#fil button.passat{opacity:.45}
+#fil button[aria-pressed=true]{color:var(--ink);box-shadow:inset 0 0 0 2.5px var(--gr);background:var(--soft)}
+.fh{--a:30px}
+#fil .ple .fh,.hfh{--a:24px}
+.fi{--a:24px}.fi svg{width:22px;height:22px;vertical-align:middle}
+.ft{--a:18px;color:var(--ink);font-size:15px}
+.fs{--a:16px;font-size:13px}
+.fr{--a:16px;font-size:12px}
+.fg{--a:20px;font-size:14px;font-weight:700}
+.fd{--a:18px;color:var(--ink)}.fd svg{vertical-align:middle}
 
 /* Tauler */
 #tauler{height:100%;overflow-y:auto;border-left:1px solid var(--line);padding:18px 20px 32px;display:flex;flex-direction:column;gap:20px}
@@ -166,8 +178,24 @@ details ul{margin:0;padding-left:18px}
   #detall{scroll-margin-top:12px}
   #tauler{height:auto;border-left:0;border-top:1px solid var(--line);padding:16px 16px 40px}
   #capes button{padding:0 10px;font-size:15px}
-  #dies button{font-size:15px}#hores button{font-size:14px}
-  #hores{grid-template-columns:34px}
+}
+#menu{display:none}
+/* Telèfon: el mapa primer. Els botons viuen darrere d'un de sol */
+@media(max-width:600px),(pointer:coarse) and (max-height:500px){
+  #zona{height:calc(100svh - 62px);min-height:420px}
+  #menu{display:flex;position:absolute;z-index:501;bottom:22px;left:8px;align-items:center;min-height:44px;padding:0 14px;border-radius:8px;background:var(--ink);color:var(--bg);font-weight:600;box-shadow:0 1px 6px #0006}
+  #zona:not(.obert) :is(#capes,#zones,#vc,#nc){display:none!important}
+  #zona.obert #avis{display:none}
+  #zones{bottom:74px;left:8px}#vc,#nc{bottom:124px;left:8px}
+  #dalt{top:8px;left:8px;right:8px;gap:6px}
+  #avis{font-size:12px;padding:4px 8px}
+  #avis .llarg,#avis:has(>.llarg:only-child){display:none}
+  #avis .escala{margin-top:0;width:250px}
+  .leaflet-control-zoom{display:none}
+  .leaflet-container .leaflet-control-attribution{font-size:9px;line-height:1.3}
+  #etq{width:38px}
+  #tauler{padding-top:8px}
+  h1{display:none}
 }
 </style>
 </head>
@@ -179,8 +207,9 @@ details ul{margin:0;padding-left:18px}
     <div id="vc" role="group" aria-label="Vent en moviment" hidden><button data-v="3">Cims</button><button data-v="1">1.500 m</button><button data-v="2">3.000 m</button><button data-a="anima"></button><a id="windy" href="https://www.windy.com/" target="_blank" rel="noopener">Windy</a></div>
     <div id="nc" role="group" aria-label="Quina neu" hidden><button data-nt="0">Nova prevista</button><button data-nt="1">A terra ara</button><a id="windyn" href="https://www.windy.com/" target="_blank" rel="noopener">Windy</a></div>
     <div id="zones" role="group" aria-label="Zona del mapa"></div>
+    <button id="menu" type="button" aria-expanded="false" aria-label="Opcions del mapa"></button>
   </div>
-  <div id="temps"><div id="dies" role="group" aria-label="Dia"></div><div id="hores" role="group" aria-label="Hora"></div></div>
+  <div id="temps"><div id="etq"></div><div id="fil" role="group" aria-label="Dia i hora"></div></div>
 </div>
 <div id="tauler">
   <header>
@@ -1988,9 +2017,9 @@ function ventMapa(){
 function peu(){
   const q=`${nomDia(S.d)} de ${S.h*3} a ${S.h*3+3} h`;
   const vent=S.capa!='tot'&&S.capa!='vent'?'':hiHaVent()?(niv==3?' Color: la ràfega als cims (entre cims, estimada).':` Color i línies: vent mitjà ${NIV[niv][1]} (les ràfegues són més fortes).`):ventMal&&niv!=3?' El vent en moviment no ha arribat.':'';
-  if(S.capa!='tot')return`${CAPES[S.capa]}, ${q}. ${PEU[S.capa]}.${vent}${hiHaVent()?escala():''}`;
+  if(S.capa!='tot')return`<span class="llarg">${CAPES[S.capa]}, ${q}. ${PEU[S.capa]}.${vent}</span>${hiHaVent()?escala():''}`;
   const col=S.d==0&&new Date().getHours()>=18?' El dia ja s\'ha acabat: sense veredicte.':` Color del dia: ${(S.d>=3?[3,1,2]:[0,1,2]).map(i=>`<span class="est e${i}">${EST[i].toLowerCase()}</span>`).join(' ')}.`;
-  return`${q[0].toUpperCase()+q.slice(1)}. Número: ràfega prudent (km/h).${vent}${col}${hiHaVent()?escala():''}`;
+  return`<span class="llarg">${q[0].toUpperCase()+q.slice(1)}. Número: ràfega prudent (km/h).${vent}${col}</span>${hiHaVent()?escala():''}`;
 }
 
 /* ---- Neu: nova prevista (acumulada) i gruix mesurat a terra ---- */
@@ -2036,8 +2065,8 @@ function pintaNeu(vis,amb){
   if(carregant==1)return;
   const ll=`<span class="escala">${[[0,0],[1,2],[5,10],[15,20],[30,40],[60,80]].map(([n,m])=>{const[,f,c]=esc1(m,CN);return`<i style="background:${f};color:${c};text-shadow:none">${n}</i>`}).join('')}<em>cm</em></span>`;
   $('avis').innerHTML=neuTipus
-    ?(OBS.length?'Gruix de neu a terra, mesurat ara a les estacions del Meteocat (només Catalunya).'+ll:errOBS?'No he pogut llegir les estacions del Meteocat.':'Llegint les estacions…')
-    :viuN()?`Neu nova prevista d'avui a les 0 h fins ${nomDia(S.d)} a les ${S.h*3+3} h. Valor del mig dels models: toca un punt per veure el marge.${ll}${avisCims()}`
+    ?(OBS.length?'<span class="llarg">Gruix de neu a terra, mesurat ara a les estacions del Meteocat (només Catalunya).</span>'+ll:errOBS?'No he pogut llegir les estacions del Meteocat.':'Llegint les estacions…')
+    :viuN()?`<span class="llarg">Neu nova prevista d'avui a les 0 h fins ${nomDia(S.d)} a les ${S.h*3+3} h. Valor del mig dels models: toca un punt per veure el marge.</span>${ll}${avisCims()}`
     :neuMal?'No ha arribat la previsió de neu. Es torna a provar d\'aquí a una estona.':'Carregant la neu…';
   const c=map.getCenter();
   $('windyn').href=`https://www.windy.com/?${neuTipus?'snowcover':'snowAccu'},${c.lat.toFixed(3)},${c.wrap().lng.toFixed(3)},${Math.round(map.getZoom())}`;
@@ -2046,7 +2075,7 @@ function pintaNeu(vis,amb){
 /* ---- Mapa ---- */
 const map=L.map('mapa',{zoomControl:false,minZoom:5,maxZoom:15,zoomSnap:.25,zoomDelta:1,wheelPxPerZoomLevel:90}).fitBounds(ZONES.Pirineu);
 L.control.zoom({position:'topright',zoomInTitle:'Apropa',zoomOutTitle:'Allunya'}).addTo(map);
-map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
+map.attributionControl.setPrefix(innerWidth>600&&'<a href="https://leafletjs.com">Leaflet</a>');
 L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{maxZoom:15,attribution:'© OpenStreetMap, SRTM | © <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA) | Dades: <a href="https://open-meteo.com/">Open-Meteo</a>'}).addTo(map);
 const capa=L.layerGroup().addTo(map);
 pane=map.createPane('vent');pane.style.zIndex=350;pane.style.pointerEvents='none';
@@ -2091,7 +2120,7 @@ function pintaAllaus(){
     P.bindTooltip(`${esc(z.nom_zona)}: ${g[0].toLowerCase()}`,{sticky:true});
   }
   const f=BPA&&Object.values(BPA)[0];
-  $('avis').innerHTML=f?`Perill d'allaus a la Catalunya nord, de l'1 (feble) al 5 (molt fort). Butlletí de l'ICGC del ${+f.databutlleti.slice(8)}, vàlid fins al ${+f.fins.slice(8)}. Per a França i Aragó: <a href="https://meteofrance.com/meteo-montagne/pyrenees" target="_blank" rel="noopener">Météo-France</a> i <a href="https://www.aemet.es/es/eltiempo/prediccion/montana" target="_blank" rel="noopener">AEMET</a>.`
+  $('avis').innerHTML=f?`<span class="llarg">Perill d'allaus a la Catalunya nord, de l'1 (feble) al 5 (molt fort). </span>Allaus ICGC, només Catalunya, vàlid fins al ${+f.fins.slice(8)}.<span class="llarg"> Butlletí del ${+f.databutlleti.slice(8)}. Per a França i Aragó: <a href="https://meteofrance.com/meteo-montagne/pyrenees" target="_blank" rel="noopener">Météo-France</a> i <a href="https://www.aemet.es/es/eltiempo/prediccion/montana" target="_blank" rel="noopener">AEMET</a>.</span>`
     :`${errBPA?"No he pogut llegir el butlletí d'allaus.":"Ara no hi ha cap butlletí d'allaus vigent."} Mira'l a <a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">bpa.icgc.cat</a>.`;
 }
 function pintaAra(pos,vis){
@@ -2103,10 +2132,10 @@ function pintaAra(pos,vis){
     pos.push(q);t=Math.max(t,+p.o.t);const [,f,c]=esc1(p.o.g||0,CV);
     L.marker([p.lat,p.lon],{alt:p.n,icon:L.divIcon({className:'',html:`<div class="pin" style="background:${f};color:${c}">${gr(p.o.T)}${p.o.g!=null?` <small>${p.o.g} km/h</small>`:''}</div>`,iconSize:[0,0]})}).addTo(capa).bindTooltip(`${esc(p.n)}, ${p.e} m`,{direction:'top',offset:[0,-14]}).on('click',()=>tria({n:p.n,lat:p.lat,lon:p.lon,e:p.e}));
   }
-  $('avis').textContent=OBS.length?`Mesurat a les estacions del Meteocat${t?', cap a les '+hhmm(new Date(t).getHours()+new Date(t).getMinutes()/60):''}: temperatura i ràfega de les últimes 2 hores. Estacions de Catalunya per sobre de 1.000 m.`:errOBS?'No he pogut llegir les estacions del Meteocat. Ho torno a provar quan recarreguis la pàgina.':'Llegint les estacions…';
+  $('avis').innerHTML=OBS.length?`Mesurat a les estacions del Meteocat${t?', cap a les '+hhmm(new Date(t).getHours()+new Date(t).getMinutes()/60):''}<span class="llarg">: temperatura i ràfega de les últimes 2 hores. Estacions de Catalunya per sobre de 1.000 m</span>.`:errOBS?'No he pogut llegir les estacions del Meteocat. Ho torno a provar quan recarreguis la pàgina.':'Llegint les estacions…';
 }
 map.on('moveend',()=>{pinta();if(!S.sel)llista()});
-map.on('click',e=>tria({n:'Punt del mapa',lat:+e.latlng.lat.toFixed(4),lon:+e.latlng.wrap().lng.toFixed(4)}));
+map.on('click',e=>$('zona').classList.contains('obert')?tancaMenu():tria({n:'Punt del mapa',lat:+e.latlng.lat.toFixed(4),lon:+e.latlng.wrap().lng.toFixed(4)}));
 
 /* ---- Dades ---- */
 const URLF='https://api.open-meteo.com/v1/forecast?forecast_days=7&timezone=Europe%2FMadrid&models='+IDS.join();
@@ -2146,8 +2175,8 @@ const DET={};let vol=0;
 async function tria(p){
   aturar();S.sel=p;S.det=null;const jo=++vol;
   /* El cercle de 50 km sencer, deixant lloc al resum de dalt */
-  S.capa='tot';controls();
-  map.fitBounds(L.latLng(p.lat,p.lon).toBounds(1e5),{paddingTopLeft:[8,innerWidth>900?125:130],paddingBottomRight:[8,30],animate:false});
+  S.capa='tot';controls();map.invalidateSize(false);
+  map.fitBounds(L.latLng(p.lat,p.lon).toBounds(1e5),{paddingTopLeft:[8,innerWidth>900?125:innerWidth>600?130:100],paddingBottomRight:[8,innerWidth>600?30:70],animate:false});
   if(innerWidth<=900)$('zona').scrollIntoView();
   $('inici').hidden=true;$('detall').hidden=false;$('res').innerHTML='';
   $('detall').innerHTML=`<div class="cap"><h2>${esc(p.n)}</h2><button class="b2" data-a="tanca">Tanca</button></div><p class="mut">Consultant els models…</p>`;
@@ -2338,22 +2367,52 @@ function detall(){
   <div><h3>Contrasta-ho amb</h3><p class="enl">${[['Windy','https://www.windy.com/'+ll],['Meteoblue',`https://www.meteoblue.com/ca/weather/week/${Math.abs(p.lat)}${p.lat<0?'S':'N'}${Math.abs(p.lon)}${p.lon<0?'W':'E'}`],['Meteocat Pirineu','https://www.meteo.cat/prediccio/pirineu'],['AEMET muntanya','https://www.aemet.es/es/eltiempo/prediccion/montana'],['Météo-France Pirineu','https://meteofrance.com/meteo-montagne/pyrenees'],['Allaus, ICGC','https://bpa.icgc.cat/']].map(([n,u])=>`<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join('')}</p></div>`;
 }
 function favorits(){const f=store.get('tm-fav')||[];$('fav').innerHTML=f.map((x,i)=>`<button class="b2" data-f="${i}">${esc(x.n)}</button>`).join('')}
+function etiquetaMenu(){const o=$('zona').classList.contains('obert');$('menu').textContent=o?'Tanca ✕':'☰ '+CAPES[S.capa];$('menu').setAttribute('aria-expanded',o)}
+function tancaMenu(){$('zona').classList.remove('obert');etiquetaMenu()}
 function controls(){
+  etiquetaMenu();
   $('capes').innerHTML=Object.entries(CAPES).map(([k,t])=>`<button data-c="${k}" aria-pressed="${S.capa==k}">${t}</button>`).join('');
   $('zones').innerHTML=Object.keys(ZONES).map(k=>`<button data-z="${k}">${k}</button>`).join('');
-  $('dies').innerHTML=[...Array(7)].map((_,d)=>`<button data-d="${d}" aria-pressed="${d==S.d}">${curt(d)}</button>`).join('');
-  $('hores').innerHTML=`<button id="play" aria-label="${joc?'Atura':'Reprodueix les hores'}"><svg viewBox="0 0 20 20" width="20" height="20" style="vertical-align:middle"><path d="${joc?'M4 3h4v14H4zM12 3h4v14h-4z':'M5 2l12 8-12 8z'}" fill="currentColor"/></svg></button>`+[...Array(8)].map((_,h)=>`<button data-h="${h}" aria-pressed="${h==S.h}">${h*3} h</button>`).join('');
+  fil();
 }
+/* El fil del temps: 7 dies de 3 en 3 hores. Amb un cim triat, cada columna en porta la previsió */
+let filSel=-1;
+function filCol(d,h){
+  const i=d*8+h,p=S.sel,b=p&&S.det&&S.det.B[i],nit=esNit(p||{lat:42.5,lon:1},d,h),passat=d==0&&(h+1)*3<=new Date().getHours();
+  let x=`<span class="fh">${h*3} h</span>`;
+  if(p){
+    if(b){
+      const g=esc1(b.g||0,CV),m=b.v?esc1(b.mm,CP):null;
+      x+=`<span class="fi">${ic(tipus(b,nit))}</span><span class="ft">${gr(b.T)}</span><span class="fs">${gr(sensacio(b.T,b.g))}</span><span class="fr"${m?` style="background:${m[1]};color:${m[2]}"`:''}>${m?(b.mm<.3?'&lt;0,3':b.mm<10?b.mm.toFixed(1).replace('.',','):Math.round(b.mm)):''}</span><span class="fg" style="background:${g[1]};color:${g[2]}">${b.g??'?'}</span><span class="fd">${flt(b.w,12)}</span>`;
+    }else x+=['fi','ft','fs','fr','fg','fd'].map(c=>`<span class="${c}">${c=='ft'?'·':''}</span>`).join('');
+  }
+  return`<button data-t="${i}" class="${nit?'nit':''}${passat?' passat':''}" aria-pressed="${i==S.d*8+S.h}" aria-label="${curt(d)}, ${h*3} h${b?`, ${Math.round(b.T)} graus, ràfega ${b.g??'desconeguda'}`:''}">${x}</button>`;
+}
+function fil(){
+  const F=$('fil'),x=F.scrollLeft,ple=!!S.sel;
+  F.innerHTML=[...Array(7)].map((_,d)=>`<div class="dj${ple?' ple':''}"><b>${d==0?'Avui, '+curt(0):d==1?'Demà, '+curt(1):fmt(d,{weekday:'long',day:'numeric'})}</b><div class="hh">${[...Array(8)].map((_,h)=>filCol(d,h)).join('')}</div></div>`).join('');
+  $('etq').className=ple?'ple':'';
+  $('etq').innerHTML=`<button id="play" aria-label="${joc?'Atura':'Reprodueix les hores'}"><svg viewBox="0 0 20 20" width="20" height="20"><path d="${joc?'M4 3h4v14H4zM12 3h4v14h-4z':'M5 2l12 8-12 8z'}" fill="currentColor"/></svg></button>`+(ple?[['fi',''],['ft','°C'],['fs','sens.'],['fr','mm'],['fg','km/h'],['fd','vent']].map(([c,t])=>`<span class="${c}">${t}</span>`).join(''):'');
+  F.scrollLeft=x;
+  const b=F.querySelector('[aria-pressed=true]'),i=S.d*8+S.h;
+  /* Només es mou sol quan canvia l'hora triada i ha quedat fora de la vista */
+  if(b&&i!=filSel){filSel=i;const a=b.offsetLeft,z=a+b.offsetWidth;if(a<F.scrollLeft+20||z>F.scrollLeft+F.clientWidth-20)F.scrollLeft=a-F.clientWidth/3}
+}
+$('fil').addEventListener('wheel',e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){$('fil').scrollLeft+=e.deltaY;e.preventDefault()}},{passive:false});
+new ResizeObserver(()=>map.invalidateSize()).observe($('mapa'));
 let joc=null;
 const aturar=()=>{if(joc){clearInterval(joc);joc=null;controls()}};
 function tot(){controls();pinta();if(S.sel&&S.det)detall();else if(!S.sel)llista()}
 
 document.addEventListener('click',e=>{
-  const b=e.target.closest('button');if(!b)return;const x=b.dataset;
-  if(x.c){S.capa=x.c;tot()}
+  const b=e.target.closest('button');
+  if(e.target.closest('#capes button,#zones button,#vc a,#vc button,#nc a,#nc button'))tancaMenu();
+  if(!b)return;const x=b.dataset;
+  if(b.id=='menu'){$('zona').classList.toggle('obert');etiquetaMenu()}
+  else if(x.c){S.capa=x.c;tot()}
   else if(x.z){S.zona=x.z;if(S.sel){vol++;S.sel=S.det=null;$('detall').hidden=true;$('inici').hidden=false;tot()}map.fitBounds(ZONES[x.z])}
   else if(x.d){aturar();S.d=+x.d;tot()}
-  else if(x.h){aturar();S.h=+x.h;tot()}
+  else if(x.t){aturar();S.d=x.t>>3;S.h=x.t&7;tot()}
   else if(b.id=='play'){if(joc)aturar();else{joc=setInterval(()=>{if(++S.h>7){S.h=0;S.d=(S.d+1)%7}tot()},1100);controls()}}
   else if(x.hr){S.hores=+x.hr;tot()}
   else if(x.p)tria(TOTS[x.p]);
@@ -2376,6 +2435,7 @@ $('cerca').addEventListener('submit',async e=>{
   const net=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
   TROB=TOTS.filter(p=>net(p.n).includes(net(q))).slice(0,6).map(p=>({...p,t:`${p.n}, ${p.e} m`}));
   $('res').innerHTML='<span class="mut">Buscant…</span>';
+  if(innerWidth<=600){$('q').blur();$('cerca').scrollIntoView({behavior:'smooth'})}
   let err='';
   try{
     const r=await api('https://geocoding-api.open-meteo.com/v1/search?count=10&language=ca&name='+encodeURIComponent(q));

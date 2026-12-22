@@ -10,6 +10,8 @@ El color del vent és progressiu i surt de les ràfegues als cims, i la capa «N
 
 En triar un cim es dibuixa un radi de 50 km amb el pitjor de les pròximes 12 o 24 hores, els perills en colors i el cim més tranquil del voltant. No hi ha radar, llamps en directe ni avisos oficials.
 
+A baix, un fil de temps continu de 7 dies; amb un cim triat hi surt la seva previsió cada 3 hores. Al telèfon, els botons del mapa queden darrere de «☰».
+
 **És una ajuda per decidir, no una garantia.** Un temps favorable no vol dir que la ruta sigui segura.
 
 Dades: [Open-Meteo](https://open-meteo.com/), [ICGC](https://bpa.icgc.cat/), [dades obertes de la Generalitat](https://analisi.transparenciacatalunya.cat/). Mapa: OpenStreetMap i OpenTopoMap (CC-BY-SA).
