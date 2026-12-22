@@ -10,6 +10,8 @@ El color del vent és progressiu i surt de les ràfegues als cims, i la capa «N
 
 En triar un cim es dibuixa un radi de 50 km amb el pitjor de les pròximes 12 o 24 hores, els perills en colors i el cim més tranquil del voltant. No hi ha radar ni llamps en directe.
 
+Les capes de temperatura i neu pinten el terreny segons l’altitud a partir del valor que els models donen als cims (estimació no comprovada amb estacions). El relleu ve de [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/): dades EU-DEM (Copernicus, finançat per la Unió Europea), ETOPO1 (NOAA), i GMTED2010 i SRTM (USGS).
+
 Avisos oficials d’AEMET, Météo-France (6 departaments del Pirineu) i Andorra a través d’[EUMETNET – MeteoAlarm](https://www.meteoalarm.org); no inclou els del Meteocat. La carpeta `avisos-worker` és el programa (Cloudflare Workers) que els repeteix sense modificar-los. `zones.json`: delimitació de zones © AEMET i IGN Admin Express (Licence Ouverte), via france-geojson, simplificades.
 
 A baix, un fil de temps continu de 7 dies; amb un cim triat hi surt la seva previsió cada 3 hores. Al telèfon, els botons del mapa queden darrere de «☰».
