@@ -33,40 +33,44 @@ a{color:inherit;text-underline-offset:3px}
 #dalt>*{pointer-events:auto}
 .leaflet-tile-pane{filter:saturate(.45) contrast(.9) brightness(1.06)}
 @media(prefers-color-scheme:dark){.leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) saturate(.35) brightness(.85)}}
+.ambvent .leaflet-tile-pane{filter:grayscale(1) contrast(1.15) brightness(1.08)}
+@media(prefers-color-scheme:dark){.ambvent .leaflet-tile-pane{filter:invert(1) grayscale(1) brightness(.8)}}
 .leaflet-container{font:13px -apple-system,system-ui,sans-serif}
 #capes,#zones{display:flex;background:var(--bg);border-radius:6px;box-shadow:0 1px 6px #0006;overflow:hidden}
 #marc{container-type:inline-size}
 #capes{flex-wrap:wrap}
 @container(max-width:800px){#capes{display:grid;grid-template-columns:repeat(4,auto)}}
-@container(max-width:390px){#capes button{padding:0 6px!important;font-size:14px!important}#avis{font-size:13px;padding:6px 10px}#avis .est{font-size:12px;padding:0 4px}}
+@container(max-width:390px){#capes button{padding:0 6px!important;font-size:14px!important}#avis{font-size:12px}}
 #zones{position:absolute;z-index:500;bottom:26px;left:12px}
 #capes button,#zones button{padding:0 14px;min-height:44px;font-weight:500}
 #zones button{min-height:40px;padding:0 12px}
 #capes button{white-space:nowrap}
 #capes button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-#avis{max-width:460px;font-size:15px;background:var(--bg);border-radius:6px;padding:9px 13px;box-shadow:0 1px 6px #0006}
-.pin{display:flex;align-items:center;gap:4px;width:max-content;transform:translate(-50%,-50%);padding:3px 8px;border-radius:5px;font:700 15px/1.25 var(--t);box-shadow:0 0 0 1.5px #fff,0 2px 5px #0007;white-space:nowrap}
-.pin svg{width:21px;height:21px;margin-left:-3px}
-.pin small{font-weight:600;font-size:13px;opacity:.85}
+#avis{max-width:400px;font-size:13px;line-height:1.35;background:var(--bg);border-radius:6px;padding:6px 10px;box-shadow:0 1px 6px #0006}
+.pin{position:relative;display:flex;align-items:center;gap:3px;width:max-content;transform:translate(-50%,-50%);padding:1px 5px;border-radius:4px;font:700 12px/1.3 var(--t);box-shadow:0 0 0 1px #fff,0 1px 3px #0006;white-space:nowrap}
+.pin::after{content:"";position:absolute;inset:-9px}
+.pin b.r{border-radius:2px;padding:0 2px}
+.pin svg{width:15px;height:15px;margin-left:-2px}
+.pin small{font-weight:600;font-size:11px;opacity:.85}
 .pin.sel{outline:4px solid var(--gr);outline-offset:2px;z-index:9}
 .leaflet-tooltip{font:600 14px var(--t)}
 /* Capa «Tot»: el gruix i el color de la vora diuen el veredicte */
-.pin.tot{position:relative;flex-direction:column;gap:0;padding:2px 6px;background:#fff;color:#182629;border:1.5px solid #5e6f74}
-.pin.tot span{display:flex;align-items:center;gap:3px;line-height:19px}
-.pin.tot span svg{width:19px;height:19px;margin-left:-2px}
-.pin.tot.v0{background:#dff1e4;border:1.5px solid #1d7a3e}
-.pin.tot.v1{background:#fcebc6;border:2.5px solid #9a6200}
-.pin.tot.v2{background:#fbdedd;border:4px solid #b81722}
+.pin.tot{flex-direction:column;gap:0;padding:0 3px;background:#fff;color:#182629;border:1px solid #5e6f74}
+.pin.tot span{display:flex;align-items:center;gap:2px;line-height:14px}
+.pin.tot span svg{width:13px;height:13px;margin-left:-1px}
+.pin.tot.v0{background:#dff1e4;border:1px solid #1d7a3e}
+.pin.tot.v1{background:#fcebc6;border:1.5px solid #9a6200}
+.pin.tot.v2{background:#fbdedd;border:2.5px solid #b81722}
 .pin.tot.v3{border-style:dashed}
-.pin.tot i{position:absolute;top:-14px;right:-15px;font:700 12px/1.35 var(--t);border-radius:4px;padding:0 3px;box-shadow:0 0 0 1px #182629}
+.pin.tot i{position:absolute;top:-10px;right:-11px;font:700 10px/1.3 var(--t);border-radius:4px;padding:0 3px;box-shadow:0 0 0 1px #182629}
 #vc,#nc{position:absolute;z-index:500;bottom:78px;left:12px;display:flex;align-items:center;background:var(--bg);border-radius:6px;box-shadow:0 1px 6px #0006;overflow:hidden}
 #vc button,#vc a,#nc button,#nc a{min-height:40px;padding:0 11px;font-weight:500;display:flex;align-items:center}
 #vc button[aria-pressed=true],#nc button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 #vc a,#nc a{border-left:1px solid var(--line)}
 #alerta{max-width:460px;font-size:15px;background:var(--badb);color:var(--ink);border:2px solid var(--bad);border-radius:6px;padding:9px 13px}
-#avis .est{font-size:13px;padding:1px 5px}
-.escala{display:flex;align-items:center;margin-top:6px;max-width:300px}
-.escala i{flex:1;font:700 12px/18px var(--t);text-align:center;color:#fff;text-shadow:0 0 3px #000,0 0 2px #000}
+#avis .est{font-size:11.5px;padding:0 4px}
+.escala{display:flex;align-items:center;margin-top:4px;max-width:260px}
+.escala i{flex:1;font:700 11px/14px var(--t);text-align:center;color:#fff;text-shadow:0 0 3px #000,0 0 2px #000}
 .escala em{font:600 12px var(--t);padding-left:5px}
 
 /* Temps */
@@ -454,18 +458,18 @@ const flt=(w,s=18)=>`<svg viewBox="0 0 20 20" style="width:${s}px;height:${s}px;
 /* ---- Colors de les etiquetes ---- */
 const esc1=(v,t)=>t.find(x=>v<x[0])||t[t.length-1];
 const CT=[[-12,'#1f3f93','#fff'],[-6,'#3f6cc0','#fff'],[0,'#8fb2e2','#101a1c'],[6,'#e6e9e6','#101a1c'],[12,'#f8d79b','#101a1c'],[20,'#f3a553','#101a1c'],[28,'#dc5f2a','#fff'],[99,'#a92a17','#fff']];
-const CV=[[15,'#d3e8ee','#101a1c'],[25,'#c3e6c0','#101a1c'],[40,'#eadc82','#101a1c'],[60,'#f2a04a','#101a1c'],[80,'#c62f2b','#fff'],[100,'#8e1843','#fff'],[999,'#5c1d82','#fff']];
-/* Escala com la de Windy, en km/h de vent mitjà: [velocitat, r, g, b, opacitat] */
-const EV=[[0,98,113,183,.14],[10,74,148,169,.2],[20,83,165,83,.28],[32,196,172,45,.45],[45,226,125,30,.58],[60,208,42,40,.7],[75,148,20,66,.76],[90,178,42,150,.8],[110,92,28,135,.84]];
+const CV=[[15,'#d3e8ee','#101a1c'],[25,'#c3e6c0','#101a1c'],[40,'#eadc82','#101a1c'],[60,'#f2a04a','#101a1c'],[80,'#d01c18','#fff'],[100,'#9c0a10','#fff'],[999,'#5c0013','#fff']];
+/* Escala de blau i verd (poc vent) a vermell cada cop més fosc (molt vent), en km/h de vent mitjà: [velocitat, r, g, b, opacitat] */
+const EV=[[0,98,113,183,.14],[10,74,148,169,.2],[18,83,165,83,.28],[25,214,188,40,.42],[32,238,128,24,.52],[40,224,36,28,.58],[55,184,8,20,.63],[75,128,0,24,.68],[100,78,0,44,.74]];
 const colorVent=v=>{let i=1;while(i<EV.length-1&&v>EV[i][0])i++;const a=EV[i-1],b=EV[i],t=Math.max(0,Math.min(1,(v-a[0])/(b[0]-a[0])));return[1,2,3,4].map(k=>a[k]+(b[k]-a[k])*t)};
-const escala=()=>`<span class="escala" aria-label="Escala de colors del vent mitjà, en km/h">${[0,20,32,45,60,75,90].map(v=>`<i style="background:rgb(${colorVent(v||6).slice(0,3).map(Math.round)})">${v}</i>`).join('')}<em>km/h</em></span>`;
+const escala=()=>`<span class="escala" aria-label="Escala de colors del vent mitjà, en km/h">${[0,18,25,32,40,55,75].map(v=>`<i style="background:rgb(${colorVent(v||6).slice(0,3).map(Math.round)})">${v}</i>`).join('')}<em>km/h</em></span>`;
 const CP=[[1,'#d6e8f8','#101a1c'],[3,'#93c2ec','#101a1c'],[8,'#3f86d0','#fff'],[999,'#144f97','#fff']];
 const gr=t=>(Math.round(t)||0).toString().replace('-','−')+'°';
 function pin(b,p){
   let f='#fff',c='#182629',t;
   if(S.capa=='tot'){
     const r=resum(p.B||DATA[p.n],S.d,p),z=p.e>=1600&&BPA&&BPA[zonaDe(p)],g=z&&iso(dia(S.d))<=z.fins?+z.grau_perill_primari:0;
-    return`<div class="pin tot v${r?r.q:''}${S.sel&&S.sel.n==p.n&&S.sel.lat==p.lat?' sel':''}"><span>${ic(tipus(b,esNit(p,S.d,S.h)))}${gr(b.T)}</span><span>${flt(b.w,13)}${b.g??'?'}</span>${g?`<i style="background:${GRAU[g][1]};color:${GRAU[g][2]}" aria-label="perill d'allaus ${g}">▲${g}</i>`:''}</div>`;
+    return`<div class="pin tot v${r?r.q:''}${S.sel&&S.sel.n==p.n&&S.sel.lat==p.lat?' sel':''}"><span>${ic(tipus(b,esNit(p,S.d,S.h)))}${gr(b.T)}</span><span>${flt(b.w,9)}${b.g>=40?`<b class="r" style="background:${esc1(b.g,CV)[1]};color:${esc1(b.g,CV)[2]}">${b.g}</b>`:b.g??'?'}</span>${g?`<i style="background:${GRAU[g][1]};color:${GRAU[g][2]}" aria-label="perill d'allaus ${g}">▲${g}</i>`:''}</div>`;
   }
   if(S.capa=='cel')t=ic(tipus(b,esNit(p,S.d,S.h)))+gr(b.T);
   else if(S.capa=='temp'){[,f,c]=esc1(b.T,CT);t=gr(b.T)}
@@ -516,7 +520,7 @@ function ventA(lat,lon,b){
   return null;
 }
 let CF,CL,pane,XT=[],LAT=[],NX=0,LW=0,LH=0,raf=0,abans=0,clau='';
-const neix=()=>{let x,y,n=0;do{x=Math.random()*LW;y=Math.random()*LH}while(++n<5&&Math.random()>.1+.9*Math.min(1,(LAT[(y/PAS|0)*NX+(x/PAS|0)]?.[2]||0)/75));return{x,y,t:15+Math.random()*60|0}};
+const neix=()=>{let x,y,n=0;do{x=Math.random()*LW;y=Math.random()*LH}while(++n<5&&Math.random()>.1+.9*Math.min(1,(LAT[(y/PAS|0)*NX+(x/PAS|0)]?.[2]||0)/55));return{x,y,t:15+Math.random()*60|0}};
 function pas(){
   const c=CL.getContext('2d');
   c.globalCompositeOperation='destination-out';c.fillStyle='rgba(0,0,0,.1)';c.fillRect(0,0,LW,LH);
@@ -526,17 +530,17 @@ function pas(){
     if(!a||!b||!d||!e||--p.t<0){XT[k]=neix();continue}
     const w=(1-fx)*(1-fy),x=fx*(1-fy),y=(1-fx)*fy,z=fx*fy,u=a[0]*w+b[0]*x+d[0]*y+e[0]*z,v=a[1]*w+b[1]*x+d[1]*y+e[1]*z,s=a[2]*w+b[2]*x+d[2]*y+e[2]*z,m=Math.hypot(u,v)||1,l=s*.035;
     const X=p.x+u/m*l,Y=p.y-v/m*l;
-    const Q=P[s<28?0:s<55?1:2];Q.moveTo(p.x,p.y);Q.lineTo(X,Y);p.x=X;p.y=Y;
+    const Q=P[s<22?0:s<40?1:2];Q.moveTo(p.x,p.y);Q.lineTo(X,Y);p.x=X;p.y=Y;
     if(X<0||Y<0||X>=LW||Y>=LH)XT[k]=neix();
   }
-  [[fosc.matches?'rgba(255,255,255,.3)':'rgba(16,60,45,.35)',1],['rgba(255,255,255,.75)',1.5],['rgba(255,255,255,.95)',2.2]].forEach(([col,g],i)=>{c.strokeStyle=col;c.lineWidth=g;c.stroke(P[i])});
+  [[fosc.matches?'rgba(255,255,255,.3)':'rgba(16,60,45,.35)',1],['rgba(255,255,255,.7)',1.3],['rgba(255,255,255,.9)',1.8]].forEach(([col,g],i)=>{c.strokeStyle=col;c.lineWidth=g;c.stroke(P[i])});
 }
 function bucle(t){raf=requestAnimationFrame(bucle);if(t-abans<33)return;abans=t;pas()}
 const paraVent=()=>{cancelAnimationFrame(raf);raf=0};
 const hiHaVent=()=>(S.capa=='tot'||S.capa=='vent')&&LAT.some(Boolean);
 function ventMapa(){
   const act=S.capa=='tot'||S.capa=='vent';
-  $('vc').hidden=!act;pane.style.display=act?'':'none';
+  $('vc').hidden=!act;$('mapa').classList.toggle('ambvent',act);pane.style.display=act?'':'none';
   if(!act)return paraVent();
   /* Primer la previsió dels llocs; la quadrícula, després */
   if(hora&&!carregant){carregaVent('f');if(map.getZoom()<7)carregaVent('c')}
@@ -547,10 +551,10 @@ function ventMapa(){
   for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const q=map.containerPointToLatLng([i*PAS,j*PAS]);LAT.push(ventA(q.lat,q.lng,b))}
   /* Color de fons suavitzat: una imatge petita ampliada */
   const im=document.createElement('canvas');im.width=NX;im.height=NY;
-  const g=im.getContext('2d'),D=g.createImageData(NX,NY),k=S.capa=='tot'?.82:1;
+  const g=im.getContext('2d'),D=g.createImageData(NX,NY),k=1;
   LAT.forEach((v,n)=>{if(!v)return;const [r,v2,b2,a]=colorVent(v[2]);D.data.set([r,v2,b2,255*k*a],n*4)});g.putImageData(D,0,0);
   const f=CF.getContext('2d');f.clearRect(0,0,LW,LH);f.imageSmoothingEnabled=true;f.drawImage(im,-PAS/2,-PAS/2,NX*PAS,NY*PAS);
-  const vs=LAT.filter(Boolean),mig=vs.length?mitj(vs.map(v=>v[2])):0,quants=Math.min(900,LW*LH/750)*(.18+.82*Math.min(1,mig/65))|0;
+  const vs=LAT.filter(Boolean),mig=vs.length?mitj(vs.map(v=>v[2])):0,quants=Math.min(900,LW*LH/750)*(.18+.82*Math.min(1,mig/50))|0;
   if(XT.length>quants)XT.length=quants;while(XT.length<quants)XT.push(neix());
   const nova=[c.lat,c.lng,map.getZoom(),niv,LAT.some(Boolean),anima?'':b].join();
   if(nova!=clau){clau=nova;CL.getContext('2d').clearRect(0,0,LW,LH);for(let n=0;n<30;n++)pas()}
@@ -563,7 +567,7 @@ function ventMapa(){
 }
 function peu(){
   const q=`${nomDia(S.d)} de ${S.h*3} a ${S.h*3+3} h`;
-  const vent=S.capa!='tot'&&S.capa!='vent'?'':hiHaVent()?` Fons i línies: vent mitjà ${NIV[niv][1]}.`:ventMal?' El vent en moviment no ha arribat.':'';
+  const vent=S.capa!='tot'&&S.capa!='vent'?'':hiHaVent()?` Fons i línies: vent mitjà ${NIV[niv][1]} (les ràfegues són més fortes).`:ventMal?' El vent en moviment no ha arribat.':'';
   if(S.capa!='tot')return`${CAPES[S.capa]}, ${q}. ${PEU[S.capa]}.${vent}${hiHaVent()?escala():''}`;
   const col=S.d==0&&new Date().getHours()>=18?' El dia ja s\'ha acabat: sense veredicte.':` Color del dia: ${(S.d>=3?[3,1,2]:[0,1,2]).map(i=>`<span class="est e${i}">${EST[i].toLowerCase()}</span>`).join(' ')}.`;
   return`${q[0].toUpperCase()+q.slice(1)}. Número: ràfega prudent (km/h).${vent}${col}${hiHaVent()?escala():''}`;
@@ -659,7 +663,7 @@ function pintaAllaus(){
   if(BPA)for(const [k,R] of Object.entries(ZA)){
     const z=BPA[k];if(!z)continue;const g=GRAU[+z.grau_perill_primari];
     const P=L.polygon(R.map(r=>r.map(([x,y])=>[y,x])),{color:'#182629',weight:1.5,fillColor:g[1],fillOpacity:.62}).addTo(capa);
-    L.marker(P.getBounds().getCenter(),{interactive:false,icon:L.divIcon({className:'',html:`<div class="pin" style="background:${g[1]};color:${g[2]};font-size:20px">${+z.grau_perill_primari}</div>`,iconSize:[0,0]})}).addTo(capa);
+    L.marker(P.getBounds().getCenter(),{interactive:false,icon:L.divIcon({className:'',html:`<div class="pin" style="background:${g[1]};color:${g[2]};font-size:16px">${+z.grau_perill_primari}</div>`,iconSize:[0,0]})}).addTo(capa);
     P.bindTooltip(`${esc(z.nom_zona)}: ${g[0].toLowerCase()}`,{sticky:true});
   }
   const f=BPA&&Object.values(BPA)[0];
