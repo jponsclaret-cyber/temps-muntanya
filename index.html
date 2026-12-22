@@ -37,10 +37,12 @@ a{color:inherit;text-underline-offset:3px}
 #capes,#zones{display:flex;background:var(--bg);border-radius:6px;box-shadow:0 1px 6px #0006;overflow:hidden}
 #marc{container-type:inline-size}
 #capes{flex-wrap:wrap}
-@container(max-width:690px){#capes{display:grid;grid-template-columns:repeat(3,auto)}}
+@container(max-width:690px){#capes{display:grid;grid-template-columns:repeat(4,auto)}}
+@container(max-width:390px){#capes button{padding:0 6px!important;font-size:14px!important}#avis{font-size:13px;padding:6px 10px}#avis .est{font-size:12px;padding:0 4px}}
 #zones{position:absolute;z-index:500;bottom:26px;left:12px}
 #capes button,#zones button{padding:0 14px;min-height:44px;font-weight:500}
 #zones button{min-height:40px;padding:0 12px}
+#capes button{white-space:nowrap}
 #capes button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 #avis{max-width:460px;font-size:15px;background:var(--bg);border-radius:6px;padding:9px 13px;box-shadow:0 1px 6px #0006}
 .pin{display:flex;align-items:center;gap:4px;width:max-content;transform:translate(-50%,-50%);padding:3px 8px;border-radius:5px;font:700 15px/1.25 var(--t);box-shadow:0 0 0 1.5px #fff,0 2px 5px #0007;white-space:nowrap}
@@ -48,6 +50,21 @@ a{color:inherit;text-underline-offset:3px}
 .pin small{font-weight:600;font-size:13px;opacity:.85}
 .pin.sel{outline:4px solid var(--gr);outline-offset:2px;z-index:9}
 .leaflet-tooltip{font:600 14px var(--t)}
+/* Capa «Tot»: el gruix i el color de la vora diuen el veredicte */
+.pin.tot{position:relative;flex-direction:column;gap:0;padding:2px 6px;background:#fff;color:#182629;border:1.5px solid #5e6f74}
+.pin.tot span{display:flex;align-items:center;gap:3px;line-height:19px}
+.pin.tot span svg{width:19px;height:19px;margin-left:-2px}
+.pin.tot.v0{background:#dff1e4;border:1.5px solid #1d7a3e}
+.pin.tot.v1{background:#fcebc6;border:2.5px solid #9a6200}
+.pin.tot.v2{background:#fbdedd;border:4px solid #b81722}
+.pin.tot.v3{border-style:dashed}
+.pin.tot i{position:absolute;top:-14px;right:-15px;font:700 12px/1.35 var(--t);border-radius:4px;padding:0 3px;box-shadow:0 0 0 1px #182629}
+#vc{position:absolute;z-index:500;bottom:78px;left:12px;display:flex;align-items:center;background:var(--bg);border-radius:6px;box-shadow:0 1px 6px #0006;overflow:hidden}
+#vc button,#vc a{min-height:40px;padding:0 11px;font-weight:500;display:flex;align-items:center}
+#vc button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#vc a{border-left:1px solid var(--line)}
+#alerta{max-width:460px;font-size:15px;background:var(--badb);color:var(--ink);border:2px solid var(--bad);border-radius:6px;padding:9px 13px}
+#avis .est{font-size:13px;padding:1px 5px}
 
 /* Temps */
 #temps{border-top:1px solid var(--line);padding:8px 12px 10px;display:grid;gap:4px}
@@ -115,8 +132,9 @@ details ul{margin:0;padding-left:18px}
 @media(max-width:900px){
   html,body{height:auto}
   body{display:block}
-  #zona{height:76svh;min-height:440px}
+  #zona{height:84svh;min-height:480px}
   #zones{bottom:46px}
+  #vc{bottom:98px;font-size:15px}
   #detall{scroll-margin-top:12px}
   #tauler{height:auto;border-left:0;border-top:1px solid var(--line);padding:16px 16px 40px}
   #capes button{padding:0 10px;font-size:15px}
@@ -129,7 +147,8 @@ details ul{margin:0;padding-left:18px}
 <div id="zona">
   <div id="marc">
     <div id="mapa" aria-label="Mapa del temps"></div>
-    <div id="dalt"><div id="capes" role="group" aria-label="Què mostra el mapa"></div><p id="avis" role="status">Carregant la previsió…</p></div>
+    <div id="dalt"><div id="capes" role="group" aria-label="Què mostra el mapa"></div><p id="avis" role="status">Carregant la previsió…</p><p id="alerta" role="alert" hidden></p></div>
+    <div id="vc" role="group" aria-label="Vent en moviment" hidden><button data-v="0">Terra</button><button data-v="1">1.500 m</button><button data-v="2">3.000 m</button><button data-a="anima"></button><a id="windy" href="https://www.windy.com/" target="_blank" rel="noopener">Windy</a></div>
     <div id="zones" role="group" aria-label="Zona del mapa"></div>
   </div>
   <div id="temps"><div id="dies" role="group" aria-label="Dia"></div><div id="hores" role="group" aria-label="Hora"></div></div>
@@ -160,6 +179,8 @@ details ul{margin:0;padding-left:18px}
       <li>«5/7» vol dir que 5 dels 7 models disponibles donen pluja o neu en aquella franja de 3 hores.</li>
       <li>El veredicte mira de 9 a 18 h. Precaució: ràfegues de més de 40 km/h, sensació sota zero o un terç dels models amb pluja. Advers: ràfegues de més de 60 km/h, sensació de −15 °C o menys, pluja clara d'1 mm/h o més, tempesta, o perill d'allaus 3 o més.</li>
       <li>De 3 dies endavant no surt mai «favorable», només «provisional», perquè a aquesta distància el vent encara falla.</li>
+      <li>Capa «Tot»: cel, temperatura i ràfega de l'hora triada; el color és el veredicte de 9 a 18 h. Si dos llocs s'encavalquen, es veu el que té pitjor veredicte. El triangle és el grau d'allaus del butlletí vigent.</li>
+      <li>Vent en moviment: vent mitjà, no ràfegues, del model alemany ICON, amb dades cada 60 km (cada 150 km lluny del Pirineu i Catalunya). Dona la idea general, no el vent d'un cim, i no s'ha comprovat amb cap estació.</li>
       <li>Allaus: butlletí de l'<a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">ICGC</a>, només Catalunya. Per sobre de 1.600 m i de novembre a maig, si no n'hi ha, surt precaució. Mesures: estacions del Meteocat, dades obertes de la Generalitat.</li>
       <li>És una ajuda per decidir, no una garantia: un temps favorable no vol dir que la ruta sigui segura.</li>
     </ul>
@@ -275,7 +296,7 @@ E|v|Palma|39.570|2.650|13`.trim().split('\n').map(l=>{const [z,k,n,a,o,e]=l.spli
 const PRIO=['Aneto',"Pica d'Estats",'Pedraforca','Canigó','Puigmal','Vignemale','Mont Perdut','Barcelona','Andorra la Vella','Vielha','Midi d\'Ossau','Posets','Comapedrosa','Carlit',"Turó de l'Home",'Mont Caro','Sant Jeroni (Montserrat)','Madrid','Mulhacén','Torre Cerredo','Almanzor','Peñalara','Moncayo','Teide'];
 const ORD=[...PTS].sort((a,b)=>{const f=p=>{const i=PRIO.indexOf(p.n);return i<0?99:i};return f(a)-f(b)});
 const ZONES={Pirineu:[[42.1,-1.3],[43.05,3.1]],Catalunya:[[40.55,.2],[42.85,3.3]],Espanya:[[36.2,-8.8],[43.6,3.6]]};
-const CAPES={cel:'Sol i núvols',pluja:'Pluja i neu',vent:'Vent',temp:'Temperatura',allaus:'Allaus',ara:'Mesurat ara'};
+const CAPES={tot:'Tot',cel:'Sol i núvols',pluja:'Pluja i neu',vent:'Vent',temp:'Temperatura',allaus:'Allaus',ara:'Mesurat ara'};
 const PEU={cel:'Cel i temperatura',pluja:'Mil·límetres en 3 hores i quants models en donen',vent:'Ràfega prudent en km/h; la fletxa diu cap on bufa',temp:'Temperatura en °C'};
 const ZA={"1":[[[0.7683,42.6093],[0.7687,42.6108],[0.7442,42.6148],[0.7383,42.6118],[0.7078,42.6216],[0.7002,42.6264],[0.6981,42.6292],[0.6994,42.6362],[0.6952,42.6589],[0.6811,42.6654],[0.6721,42.6813],[0.6663,42.6828],[0.6601,42.6909],[0.6679,42.689],[0.6756,42.6908],[0.6752,42.7019],[0.6816,42.7057],[0.6824,42.709],[0.6729,42.7188],[0.6801,42.7232],[0.6776,42.7278],[0.6709,42.7308],[0.6665,42.7415],[0.6633,42.7432],[0.664,42.7485],[0.6609,42.7518],[0.6388,42.7541],[0.6497,42.762],[0.6508,42.7656],[0.6682,42.7742],[0.6533,42.7772],[0.6459,42.7834],[0.6525,42.7876],[0.6604,42.7986],[0.6707,42.8035],[0.6699,42.8082],[0.6644,42.8145],[0.6695,42.8243],[0.6601,42.8308],[0.6593,42.8385],[0.6772,42.8477],[0.6775,42.8556],[0.6937,42.8561],[0.709,42.8619],[0.7167,42.8582],[0.7214,42.8602],[0.7303,42.8562],[0.7347,42.8533],[0.7358,42.8485],[0.7571,42.8441],[0.7777,42.8362],[0.7878,42.8363],[0.8006,42.841],[0.8114,42.8387],[0.8353,42.8283],[0.8568,42.8269],[0.8671,42.8181],[0.8888,42.811],[0.9062,42.8009],[0.908,42.797],[0.9148,42.7964],[0.926,42.7895],[0.9349,42.7886],[0.934,42.7916],[0.938,42.7963],[0.9602,42.8056],[0.9861,42.7859],[1.0053,42.791],[1.0222,42.7863],[1.0434,42.785],[1.0433,42.7819],[1.0469,42.7814],[1.0732,42.7829],[1.0791,42.7885],[1.0873,42.7785],[1.0939,42.7746],[1.109,42.7709],[1.1103,42.7662],[1.1199,42.7628],[1.1282,42.7553],[1.1326,42.7503],[1.1299,42.7455],[1.1347,42.7361],[1.1334,42.7282],[1.149,42.7213],[1.1602,42.7114],[1.1692,42.7084],[1.1759,42.7091],[1.1788,42.7129],[1.191,42.7175],[1.2171,42.7203],[1.2299,42.7274],[1.2463,42.7225],[1.2525,42.7146],[1.2643,42.7154],[1.2708,42.7185],[1.2775,42.7171],[1.2792,42.7142],[1.2931,42.7193],[1.3103,42.718],[1.3274,42.7244],[1.3343,42.7242],[1.3382,42.7191],[1.3578,42.7197],[1.3582,42.7153],[1.3527,42.7109],[1.3528,42.7012],[1.3646,42.6947],[1.3763,42.6944],[1.3881,42.6879],[1.3864,42.6791],[1.3896,42.6741],[1.3873,42.669],[1.3975,42.6685],[1.4049,42.6567],[1.4135,42.6547],[1.4166,42.6412],[1.4158,42.635],[1.4204,42.6244],[1.4278,42.621],[1.43,42.6167],[1.429,42.6126],[1.4374,42.603],[1.4432,42.6028],[1.4384,42.5921],[1.4285,42.5878],[1.4141,42.5985],[1.4015,42.5952],[1.3814,42.6029],[1.3779,42.6043],[1.3761,42.6122],[1.3698,42.6189],[1.3508,42.6282],[1.3364,42.6482],[1.3318,42.6501],[1.3115,42.6472],[1.2965,42.649],[1.2809,42.6649],[1.2718,42.6716],[1.2629,42.6746],[1.2556,42.6759],[1.2334,42.6716],[1.223,42.672],[1.1852,42.6799],[1.1644,42.6796],[1.1532,42.6828],[1.144,42.6809],[1.1359,42.6839],[1.1298,42.6818],[1.1093,42.6849],[1.085,42.6811],[1.0669,42.6947],[1.0517,42.7021],[1.0402,42.701],[1.0328,42.6918],[1.0204,42.6842],[1.0067,42.6664],[1.005,42.6381],[0.9942,42.626],[0.99,42.6126],[0.9658,42.6039],[0.9592,42.6046],[0.9523,42.5937],[0.9413,42.5904],[0.9224,42.5924],[0.9133,42.6004],[0.91,42.6069],[0.9027,42.6084],[0.8928,42.6159],[0.8975,42.6248],[0.8777,42.6321],[0.8668,42.6239],[0.8543,42.62],[0.8393,42.609],[0.826,42.605],[0.813,42.617],[0.8045,42.6182],[0.7683,42.6093]]],"5":[[[1.5344,42.3043],[1.5623,42.3119],[1.5875,42.3103],[1.6004,42.3144],[1.606,42.3199],[1.6206,42.3149],[1.634,42.3145],[1.6446,42.3217],[1.66,42.3143],[1.679,42.3179],[1.6938,42.3246],[1.7297,42.3267],[1.7579,42.3267],[1.7838,42.3233],[1.7948,42.3254],[1.796,42.3217],[1.8022,42.3178],[1.8091,42.3187],[1.8216,42.3265],[1.8302,42.3365],[1.8633,42.3437],[1.883,42.3535],[1.8929,42.3547],[1.909,42.354],[1.9359,42.3424],[1.9535,42.3414],[1.9617,42.3335],[1.9607,42.3225],[1.9524,42.3184],[1.9286,42.2989],[1.914,42.3028],[1.9104,42.3121],[1.9,42.3202],[1.8741,42.3137],[1.8596,42.313],[1.8312,42.3017],[1.8018,42.3014],[1.7962,42.2948],[1.7752,42.2917],[1.7557,42.2935],[1.7416,42.2914],[1.7284,42.2841],[1.7067,42.2836],[1.6852,42.2865],[1.6613,42.2805],[1.6405,42.2885],[1.5813,42.2875],[1.5158,42.2703],[1.5056,42.2695],[1.4983,42.2728],[1.4901,42.2807],[1.5036,42.2877],[1.5317,42.2962],[1.5344,42.3043]]],"3":[[[0.9981,42.3718],[1.0069,42.3914],[1.017,42.3959],[1.0219,42.4011],[1.0291,42.4253],[1.0202,42.4404],[1.0214,42.4583],[1.0179,42.4722],[1.0185,42.4787],[1.0229,42.4841],[1.0251,42.4998],[1.0302,42.5067],[1.0238,42.5156],[1.0262,42.5233],[1.0202,42.5329],[1.0112,42.5392],[1.0005,42.5385],[0.9901,42.551],[0.9788,42.5551],[0.9803,42.5696],[0.9782,42.5761],[0.965,42.5923],[0.9531,42.5953],[0.9592,42.6046],[0.9658,42.6039],[0.99,42.6126],[0.9942,42.626],[1.005,42.6381],[1.0067,42.6664],[1.0204,42.6842],[1.0328,42.6918],[1.0402,42.701],[1.0517,42.7021],[1.0669,42.6947],[1.085,42.6811],[1.0891,42.6806],[1.1093,42.6849],[1.1298,42.6818],[1.1359,42.6839],[1.144,42.6809],[1.1532,42.6828],[1.1644,42.6796],[1.1852,42.6799],[1.223,42.672],[1.2334,42.6716],[1.2556,42.6759],[1.2629,42.6746],[1.2718,42.6716],[1.2809,42.6649],[1.2965,42.649],[1.3115,42.6472],[1.3318,42.6501],[1.3364,42.6482],[1.3508,42.6282],[1.3738,42.615],[1.3779,42.6043],[1.4015,42.5952],[1.4141,42.5985],[1.4275,42.589],[1.4267,42.5818],[1.4335,42.5745],[1.4433,42.5717],[1.4441,42.5682],[1.4409,42.5642],[1.4239,42.5567],[1.4189,42.5443],[1.4149,42.5409],[1.4146,42.5361],[1.4371,42.5426],[1.4517,42.5398],[1.4553,42.5278],[1.4592,42.5258],[1.4686,42.5099],[1.4425,42.4955],[1.4248,42.4931],[1.4173,42.4838],[1.4321,42.4834],[1.4396,42.4777],[1.4398,42.4677],[1.445,42.4621],[1.4347,42.4451],[1.435,42.4323],[1.4291,42.424],[1.4272,42.4076],[1.4089,42.4042],[1.4006,42.3859],[1.3927,42.3801],[1.369,42.3812],[1.3603,42.3751],[1.3449,42.3797],[1.3397,42.389],[1.3148,42.3901],[1.2724,42.3818],[1.2483,42.3834],[1.2388,42.381],[1.226,42.372],[1.2063,42.3669],[1.1591,42.371],[1.1423,42.3863],[1.127,42.39],[1.1048,42.3678],[1.0843,42.3607],[1.077,42.3625],[1.0668,42.37],[1.0564,42.3727],[1.0458,42.3694],[1.0267,42.3693],[1.013,42.3665],[0.9981,42.3718]]],"4":[[[1.5399,42.4328],[1.5516,42.4341],[1.5538,42.4377],[1.553,42.4436],[1.5601,42.4492],[1.5562,42.4544],[1.5606,42.4586],[1.5677,42.4585],[1.5738,42.4525],[1.5813,42.4499],[1.5863,42.4609],[1.5986,42.4678],[1.6063,42.4645],[1.622,42.4654],[1.6317,42.4625],[1.6363,42.4676],[1.6565,42.4663],[1.6624,42.4735],[1.6608,42.4781],[1.6622,42.4926],[1.6695,42.5052],[1.6747,42.4975],[1.6796,42.4946],[1.6886,42.4952],[1.703,42.491],[1.7254,42.5027],[1.7309,42.4925],[1.7474,42.4947],[1.7605,42.4898],[1.7626,42.4867],[1.7684,42.4883],[1.792,42.4855],[1.8047,42.4901],[1.8174,42.4827],[1.8235,42.4859],[1.8442,42.4762],[1.8475,42.4683],[1.8557,42.4635],[1.8593,42.4626],[1.8626,42.4658],[1.8817,42.4592],[1.8842,42.4477],[1.879,42.4385],[1.8627,42.4265],[1.8524,42.4241],[1.8409,42.4254],[1.8342,42.4179],[1.8292,42.419],[1.8215,42.4034],[1.8146,42.399],[1.8108,42.3998],[1.8091,42.3902],[1.8023,42.3844],[1.7978,42.3824],[1.7912,42.3857],[1.7557,42.3797],[1.7485,42.3796],[1.715,42.3895],[1.6847,42.3832],[1.6469,42.3841],[1.6365,42.3871],[1.6259,42.3825],[1.5818,42.3848],[1.5735,42.3815],[1.5406,42.382],[1.5308,42.3912],[1.5305,42.4071],[1.5233,42.42],[1.5399,42.4328]]],"6":[[[1.5174,42.2708],[1.5813,42.2875],[1.6405,42.2885],[1.6613,42.2805],[1.6852,42.2865],[1.7067,42.2836],[1.7284,42.2841],[1.7416,42.2914],[1.7557,42.2935],[1.7752,42.2917],[1.7962,42.2948],[1.8018,42.3014],[1.8312,42.3017],[1.8596,42.313],[1.8741,42.3137],[1.9,42.3202],[1.9065,42.3166],[1.914,42.3028],[1.9175,42.3005],[1.9286,42.2989],[1.9315,42.302],[1.9453,42.296],[1.9624,42.2998],[1.9845,42.3009],[2.0107,42.3099],[2.0195,42.31],[2.0368,42.3053],[2.0649,42.2919],[2.1228,42.2751],[2.1285,42.2717],[2.1286,42.2666],[2.1271,42.2629],[2.1218,42.2606],[2.0821,42.2626],[2.0329,42.259],[2.0038,42.2633],[1.9768,42.2603],[1.9641,42.2633],[1.9178,42.2631],[1.8902,42.2691],[1.8822,42.2667],[1.8639,42.268],[1.8506,42.261],[1.812,42.2675],[1.783,42.2632],[1.7643,42.2528],[1.7527,42.2433],[1.7482,42.2376],[1.7472,42.2305],[1.7524,42.2183],[1.7598,42.2119],[1.8148,42.2068],[1.8229,42.2026],[1.8228,42.1873],[1.8296,42.1715],[1.8251,42.1641],[1.8318,42.1528],[1.8247,42.1448],[1.8302,42.1367],[1.8299,42.1335],[1.8149,42.1186],[1.8017,42.1159],[1.7887,42.1181],[1.77,42.1176],[1.7639,42.1209],[1.7536,42.1404],[1.7514,42.1545],[1.7471,42.1599],[1.7359,42.1668],[1.7102,42.1753],[1.7,42.1735],[1.6801,42.1747],[1.6668,42.1663],[1.6614,42.1657],[1.6297,42.1719],[1.6008,42.1687],[1.597,42.1655],[1.5909,42.1493],[1.5838,42.1435],[1.5373,42.129],[1.5232,42.1291],[1.5029,42.1346],[1.4824,42.1309],[1.4564,42.1342],[1.4463,42.1446],[1.4312,42.1526],[1.4307,42.1571],[1.44,42.1677],[1.4565,42.1756],[1.4542,42.1917],[1.4748,42.211],[1.4808,42.223],[1.4893,42.2311],[1.5154,42.2422],[1.5174,42.2708]]],"2":[[[0.7679,42.605],[0.7676,42.6089],[0.8045,42.6182],[0.813,42.617],[0.826,42.605],[0.8393,42.609],[0.8543,42.62],[0.8668,42.6239],[0.8777,42.6321],[0.8975,42.6248],[0.8928,42.6159],[0.9027,42.6084],[0.91,42.6069],[0.9133,42.6004],[0.9224,42.5924],[0.9413,42.5904],[0.9531,42.5953],[0.965,42.5923],[0.9798,42.5735],[0.9788,42.5551],[0.9901,42.551],[1.0005,42.5385],[1.0158,42.5376],[1.0254,42.5261],[1.0267,42.5199],[1.0238,42.5156],[1.0302,42.5067],[1.0251,42.4998],[1.0229,42.4841],[1.0185,42.4787],[1.0179,42.4722],[1.0214,42.4583],[1.0202,42.4404],[1.0291,42.4253],[1.0219,42.4011],[1.017,42.3959],[1.0069,42.3914],[0.9986,42.3743],[0.9972,42.3658],[0.9851,42.3607],[0.9637,42.3595],[0.9616,42.3898],[0.9259,42.3829],[0.9139,42.3872],[0.8974,42.3986],[0.8837,42.3969],[0.875,42.3933],[0.8676,42.4102],[0.8576,42.4239],[0.8516,42.4193],[0.8353,42.4263],[0.8077,42.4269],[0.7927,42.4349],[0.7796,42.4471],[0.7591,42.4549],[0.7442,42.4747],[0.7373,42.4743],[0.7157,42.4796],[0.7146,42.4882],[0.7307,42.4983],[0.7327,42.5043],[0.7393,42.5061],[0.7293,42.512],[0.7209,42.5131],[0.7242,42.5195],[0.7222,42.5268],[0.735,42.5416],[0.7378,42.5377],[0.7503,42.5347],[0.7413,42.5457],[0.7496,42.5521],[0.7509,42.5612],[0.7582,42.5707],[0.76,42.593],[0.7679,42.605]]],"7":[[[2.0104,42.3457],[2.0235,42.3555],[2.0309,42.3577],[2.0592,42.3584],[2.0724,42.3658],[2.0853,42.3622],[2.0891,42.3737],[2.1165,42.3832],[2.1152,42.3951],[2.1213,42.397],[2.1239,42.4066],[2.1289,42.4126],[2.1574,42.4238],[2.1679,42.4243],[2.1804,42.4182],[2.2014,42.4165],[2.2244,42.4258],[2.2444,42.4288],[2.2566,42.4388],[2.2667,42.4339],[2.2722,42.4339],[2.2784,42.4288],[2.2913,42.4235],[2.2991,42.4235],[2.3061,42.4287],[2.3122,42.4286],[2.319,42.4253],[2.3201,42.4211],[2.3257,42.4171],[2.3441,42.4167],[2.3452,42.4102],[2.3483,42.4066],[2.3721,42.4003],[2.3858,42.4003],[2.403,42.3936],[2.3972,42.3789],[2.4046,42.367],[2.4078,42.354],[2.4074,42.3486],[2.3768,42.3587],[2.369,42.3464],[2.3392,42.3471],[2.3337,42.3244],[2.3637,42.3124],[2.3599,42.3039],[2.3612,42.2951],[2.3593,42.2919],[2.3263,42.2708],[2.3074,42.2658],[2.2651,42.2596],[2.2586,42.2644],[2.2369,42.2617],[2.2212,42.2656],[2.2055,42.2652],[2.1903,42.2603],[2.1395,42.2647],[2.1228,42.2751],[2.0649,42.2919],[2.0368,42.3053],[2.0195,42.31],[2.0107,42.3099],[1.9845,42.3009],[1.9403,42.2968],[1.9315,42.302],[1.9607,42.3225],[1.9612,42.3258],[1.9886,42.3321],[1.9988,42.3418],[2.0104,42.3457]]]};
 const GRAU={1:['Feble','#ccff66','#182629'],2:['Moderat','#ffff00','#182629'],3:['Marcat','#ff9900','#182629'],4:['Fort','#e0101a','#fff'],5:['Molt fort','#3a0006','#fff']};
@@ -287,7 +308,7 @@ const DAY0=iso(avui),fmt=(d,o)=>new Intl.DateTimeFormat('ca',o).format(dia(d));
 const nomDia=d=>d==0?'avui':d==1?'demà':fmt(d,{weekday:'long',day:'numeric'});
 const curt=d=>fmt(d,{weekday:'short'}).replace('.','')+' '+dia(d).getDate();
 
-const S={capa:'cel',zona:'Pirineu',d:new Date().getHours()<15?0:1,h:4,tipus:'tots',sel:null,det:null};
+const S={capa:'tot',zona:'Pirineu',d:new Date().getHours()<15?0:1,h:4,tipus:'tots',sel:null,det:null};
 let DATA={},hora=null,carregant=0;
 
 /* ---- Càlculs ---- */
@@ -433,6 +454,10 @@ const CP=[[1,'#d6e8f8','#101a1c'],[3,'#93c2ec','#101a1c'],[8,'#3f86d0','#fff'],[
 const gr=t=>(Math.round(t)||0).toString().replace('-','−')+'°';
 function pin(b,p){
   let f='#fff',c='#182629',t;
+  if(S.capa=='tot'){
+    const r=resum(p.B||DATA[p.n],S.d,p),z=p.e>=1600&&BPA&&BPA[zonaDe(p)],g=z&&iso(dia(S.d))<=z.fins?+z.grau_perill_primari:0;
+    return`<div class="pin tot v${r?r.q:''}${S.sel&&S.sel.n==p.n&&S.sel.lat==p.lat?' sel':''}"><span>${ic(tipus(b,esNit(p,S.d,S.h)))}${gr(b.T)}</span><span>${flt(b.w,13)}${b.g??'?'}</span>${g?`<i style="background:${GRAU[g][1]};color:${GRAU[g][2]}" aria-label="perill d'allaus ${g}">▲${g}</i>`:''}</div>`;
+  }
   if(S.capa=='cel')t=ic(tipus(b,esNit(p,S.d,S.h)))+gr(b.T);
   else if(S.capa=='temp'){[,f,c]=esc1(b.T,CT);t=gr(b.T)}
   else if(S.capa=='vent'){[,f,c]=esc1(b.g||0,CV);t=flt(b.w)+(b.g??'?')}
@@ -441,29 +466,131 @@ function pin(b,p){
   return`<div class="pin${S.sel&&S.sel.n==p.n&&S.sel.lat==p.lat?' sel':''}" style="background:${f};color:${c}">${t}</div>`;
 }
 
+/* ---- Vent animat: vent mitjà del model ICON en una quadrícula ---- */
+const QUAD={f:{o:-3,s:39.8,p:.6,c:14,r:9},c:{o:-10.5,s:35,p:1.5,c:12,r:8}};
+const NIV=[['10m','arran de terra'],['850hPa','a uns 1.500 m'],['700hPa','a uns 3.000 m']];
+const VG={},demanant={},PAS=24,quiet=matchMedia('(prefers-reduced-motion:reduce)'),fosc=matchMedia('(prefers-color-scheme:dark)');
+let niv=[0,1,2].includes(store.get('tm-niv'))?store.get('tm-niv'):2,anima=!quiet.matches,ventMal=false;
+const viu=k=>VG[k]&&VG[k].day==DAY0&&Date.now()-VG[k].t<VIGENT;
+async function carregaVent(k){
+  if(demanant[k]||viu(k))return;
+  const c=store.get('tm-vent-'+k);
+  if(c&&c.day==DAY0&&Date.now()-c.t<VIGENT){VG[k]=c;return}
+  demanant[k]=1;
+  const q=QUAD[k],la=[],lo=[];
+  for(let j=0;j<q.r;j++)for(let i=0;i<q.c;i++){la.push(+(q.s+j*q.p).toFixed(2));lo.push(+(q.o+i*q.p).toFixed(2))}
+  try{
+    const vs=NIV.flatMap(([n])=>['wind_speed_'+n,'wind_direction_'+n]);
+    const R=await api(`https://api.open-meteo.com/v1/forecast?forecast_days=7&timezone=Europe%2FMadrid&models=icon_seamless&hourly=${vs}&latitude=${la}&longitude=${lo}`);
+    const d=NIV.map(([n])=>[...Array(56)].map((_,b)=>R.flatMap(x=>{
+      const H=x.hourly,S0=H['wind_speed_'+n]||H[`wind_speed_${n}_icon_seamless`]||[],D=H['wind_direction_'+n]||H[`wind_direction_${n}_icon_seamless`]||[];
+      let u=0,v=0,s=0,m=0;
+      for(let h=b*3;h<b*3+3;h++){if(S0[h]==null||D[h]==null)continue;u-=S0[h]*Math.sin(D[h]*Math.PI/180);v-=S0[h]*Math.cos(D[h]*Math.PI/180);s+=S0[h];m++}
+      return m?[Math.round(u/m),Math.round(v/m),Math.round(s/m)]:[null,null,null];
+    })));
+    VG[k]={day:DAY0,t:Date.now(),d};store.set('tm-vent-'+k,VG[k]);demanant[k]=0;ventMal=false;pinta();
+  }catch(e){ventMal=true;setTimeout(()=>{demanant[k]=0;pinta()},e instanceof Limit?62e3:3e5)}
+}
+/* [est, nord, velocitat] en un punt, o null si no hi ha dada vigent */
+function ventA(lat,lon,b){
+  for(const k of ['f','c']){
+    if(!viu(k))continue;
+    const q=QUAD[k],x=(lon-q.o)/q.p,y=(lat-q.s)/q.p;
+    if(x<0||y<0||x>q.c-1||y>q.r-1)continue;
+    const i=Math.min(q.c-2,x|0),j=Math.min(q.r-2,y|0),fx=x-i,fy=y-j,A=VG[k].d[niv][b],o=[0,0,0];
+    for(const [di,dj,w] of [[0,0,(1-fx)*(1-fy)],[1,0,fx*(1-fy)],[0,1,(1-fx)*fy],[1,1,fx*fy]]){
+      const n=((j+dj)*q.c+i+di)*3;if(A[n]==null)return null;
+      o[0]+=A[n]*w;o[1]+=A[n+1]*w;o[2]+=A[n+2]*w;
+    }
+    return o;
+  }
+  return null;
+}
+let CF,CL,pane,XT=[],LAT=[],NX=0,LW=0,LH=0,raf=0,abans=0,clau='';
+const neix=()=>({x:Math.random()*LW,y:Math.random()*LH,t:15+Math.random()*60|0});
+function pas(){
+  const c=CL.getContext('2d');
+  c.globalCompositeOperation='destination-out';c.fillStyle='rgba(0,0,0,.1)';c.fillRect(0,0,LW,LH);
+  c.globalCompositeOperation='source-over';c.strokeStyle=fosc.matches?'rgba(255,255,255,.8)':'rgba(16,26,28,.7)';c.lineWidth=1.5;c.beginPath();
+  for(let k=0;k<XT.length;k++){
+    const p=XT[k],i=p.x/PAS|0,j=p.y/PAS|0,fx=p.x/PAS-i,fy=p.y/PAS-j,n=j*NX+i,a=LAT[n],b=LAT[n+1],d=LAT[n+NX],e=LAT[n+NX+1];
+    if(!a||!b||!d||!e||--p.t<0){XT[k]=neix();continue}
+    const w=(1-fx)*(1-fy),x=fx*(1-fy),y=(1-fx)*fy,z=fx*fy,u=a[0]*w+b[0]*x+d[0]*y+e[0]*z,v=a[1]*w+b[1]*x+d[1]*y+e[1]*z,s=a[2]*w+b[2]*x+d[2]*y+e[2]*z,m=Math.hypot(u,v)||1,l=s*.035;
+    const X=p.x+u/m*l,Y=p.y-v/m*l;
+    c.moveTo(p.x,p.y);c.lineTo(X,Y);p.x=X;p.y=Y;
+    if(X<0||Y<0||X>=LW||Y>=LH)XT[k]=neix();
+  }
+  c.stroke();
+}
+function bucle(t){raf=requestAnimationFrame(bucle);if(t-abans<33)return;abans=t;pas()}
+const paraVent=()=>{cancelAnimationFrame(raf);raf=0};
+const hiHaVent=()=>(S.capa=='tot'||S.capa=='vent')&&LAT.some(Boolean);
+function ventMapa(){
+  const act=S.capa=='tot'||S.capa=='vent';
+  $('vc').hidden=!act;pane.style.display=act?'':'none';
+  if(!act)return paraVent();
+  /* Primer la previsió dels llocs; la quadrícula, després */
+  if(hora&&!carregant){carregaVent('f');if(map.getZoom()<7)carregaVent('c')}
+  const sz=map.getSize(),d=Math.min(2,devicePixelRatio||1),pos=map.containerPointToLayerPoint([0,0]),c=map.getCenter(),b=S.d*8+S.h;
+  if(sz.x!=LW||sz.y!=LH){LW=sz.x;LH=sz.y;for(const k of[CF,CL]){k.width=LW*d;k.height=LH*d;k.style.width=LW+'px';k.style.height=LH+'px';k.getContext('2d').setTransform(d,0,0,d,0,0)}XT=[];clau=''}
+  L.DomUtil.setPosition(CF,pos);L.DomUtil.setPosition(CL,pos);pane.style.opacity=1;
+  NX=Math.ceil(LW/PAS)+1;const NY=Math.ceil(LH/PAS)+1;LAT=[];
+  for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const q=map.containerPointToLatLng([i*PAS,j*PAS]);LAT.push(ventA(q.lat,q.lng,b))}
+  /* Color de fons suavitzat: una imatge petita ampliada */
+  const im=document.createElement('canvas');im.width=NX;im.height=NY;
+  const g=im.getContext('2d'),D=g.createImageData(NX,NY),k=S.capa=='tot'?.65:1;
+  LAT.forEach((v,n)=>{D.data.set([106,58,163,v?255*k*Math.min(.42,v[2]/220):0],n*4)});g.putImageData(D,0,0);
+  const f=CF.getContext('2d');f.clearRect(0,0,LW,LH);f.imageSmoothingEnabled=true;f.drawImage(im,-PAS/2,-PAS/2,NX*PAS,NY*PAS);
+  if(!XT.length)XT=Array.from({length:Math.min(700,LW*LH/1100|0)},neix);
+  const nova=[c.lat,c.lng,map.getZoom(),niv,LAT.some(Boolean),anima?'':b].join();
+  if(nova!=clau){clau=nova;CL.getContext('2d').clearRect(0,0,LW,LH);for(let n=0;n<30;n++)pas()}
+  if(!anima||!LAT.some(Boolean))paraVent();else if(!raf)raf=requestAnimationFrame(bucle);
+  $('vc').querySelectorAll('[data-v]').forEach(e=>e.setAttribute('aria-pressed',e.dataset.v==niv));
+  const bt=$('vc').querySelector('[data-a=anima]');
+  bt.setAttribute('aria-label',anima?'Atura el vent':'Anima el vent');
+  bt.innerHTML=`<svg viewBox="0 0 20 20" width="16" height="16" style="vertical-align:middle"><path d="${anima?'M4 3h4v14H4zM12 3h4v14h-4z':'M5 2l12 8-12 8z'}" fill="currentColor"/></svg>`;
+  $('windy').href=`https://www.windy.com/?${['','850h,','700h,'][niv]}${c.lat.toFixed(3)},${c.wrap().lng.toFixed(3)},${Math.round(map.getZoom())}`;
+}
+function peu(){
+  const q=`${nomDia(S.d)} de ${S.h*3} a ${S.h*3+3} h`;
+  const vent=S.capa!='tot'&&S.capa!='vent'?'':hiHaVent()?` Línies: vent mitjà ${NIV[niv][1]}.`:ventMal?' El vent en moviment no ha arribat.':'';
+  if(S.capa!='tot')return`${CAPES[S.capa]}, ${q}. ${PEU[S.capa]}.${vent}`;
+  const col=S.d==0&&new Date().getHours()>=18?' El dia ja s\'ha acabat: sense veredicte.':` Color del dia: ${(S.d>=3?[3,1,2]:[0,1,2]).map(i=>`<span class="est e${i}">${EST[i].toLowerCase()}</span>`).join(' ')}.`;
+  return`${q[0].toUpperCase()+q.slice(1)}. Número: ràfega prudent (km/h).${vent}${col}`;
+}
+
 /* ---- Mapa ---- */
 const map=L.map('mapa',{zoomControl:false,minZoom:5,maxZoom:15,zoomSnap:.25,zoomDelta:1,wheelPxPerZoomLevel:90}).fitBounds(ZONES.Pirineu);
 L.control.zoom({position:'topright',zoomInTitle:'Apropa',zoomOutTitle:'Allunya'}).addTo(map);
 map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
 L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{maxZoom:15,attribution:'© OpenStreetMap, SRTM | © <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA) | Dades: <a href="https://open-meteo.com/">Open-Meteo</a>'}).addTo(map);
 const capa=L.layerGroup().addTo(map);
+pane=map.createPane('vent');pane.style.zIndex=350;pane.style.pointerEvents='none';
+CF=L.DomUtil.create('canvas','',pane);CL=L.DomUtil.create('canvas','',pane);CF.style.position=CL.style.position='absolute';
+map.on('zoomstart',()=>{pane.style.opacity=0});
 function pinta(){
+  ventMapa();
   capa.clearLayers();
   const i=S.d*8+S.h,pos=[],vis=map.getBounds().pad(.05);
   if(S.capa=='allaus')return pintaAllaus();
   if(S.capa=='ara')return pintaAra(pos,vis);
   const L0=S.sel&&S.det?[{...S.sel,B:S.det.B}]:[];
-  for(const p of [...L0,...ORD]){
+  /* A «Tot», quan dos s'encavalquen ha de quedar a la vista el que té pitjor veredicte */
+  let tria0=ORD;
+  if(S.capa=='tot'){const N=new Map(ORD.map(p=>[p,DATA[p.n]&&resum(DATA[p.n],S.d,p)?.l||0]));tria0=[...ORD].sort((a,b)=>N.get(b)-N.get(a))}
+  for(const p of [...L0,...tria0]){
     const b=(p.B||DATA[p.n]||[])[i];
     if(!b||!vis.contains([p.lat,p.lon]))continue;
-    const q=map.latLngToContainerPoint([p.lat,p.lon]),w=S.capa=='pluja'?88:66,h=36;
+    const q=map.latLngToContainerPoint([p.lat,p.lon]),w=S.capa=='tot'?68:S.capa=='pluja'?88:66,h=S.capa=='tot'?52:36;
     if(pos.some(r=>Math.abs(r.x-q.x)<w&&Math.abs(r.y-q.y)<h))continue;
     pos.push(q);
     const m=L.marker([p.lat,p.lon],{icon:L.divIcon({className:'',html:pin(b,p),iconSize:[0,0]}),title:'',alt:p.n,keyboard:true,riseOnHover:true}).addTo(capa);
-    m.bindTooltip(esc(p.n)+(p.e?`, ${p.e} m`:''),{direction:'top',offset:[0,-14]});
+    let tip=esc(p.n)+(p.e?`, ${p.e} m`:'');
+    if(S.capa=='tot'){const r=resum(p.B||DATA[p.n],S.d,p);tip+=`<br>${r?EST[r.q]+'. ':''}${b.v?`Pluja o neu: ${b.mm<.3?'&lt;0,3':b.mm.toFixed(1).replace('.',',')} mm (${b.v}/${b.n} models)`:'Sense pluja'}`}
+    m.bindTooltip(tip,{direction:'top',offset:[0,S.capa=='tot'?-24:-14]});
     m.on('click',()=>tria(p));
   }
-  if(!carregant)$('avis').textContent=`${CAPES[S.capa]}, ${nomDia(S.d)} de ${S.h*3} a ${S.h*3+3} h. ${PEU[S.capa]}.`;
+  if(carregant!=1)$('avis').innerHTML=peu();
 }
 function pintaAllaus(){
   if(BPA)for(const [k,R] of Object.entries(ZA)){
@@ -509,7 +636,7 @@ async function carrega(){
   edat();
   /* Només es demana el que falta o té més de 2 hores, i cada bloc es desa quan arriba */
   const F=PTS.filter(p=>!fresc(p));if(!F.length)return tot();
-  carregant=1;const N=23,G=[];for(let i=0;i<F.length;i+=N)G.push(F.slice(i,i+N));
+  carregant=1;$('alerta').hidden=true;const N=23,G=[];for(let i=0;i<F.length;i+=N)G.push(F.slice(i,i+N));
   let fets=PTS.length-F.length;$('avis').textContent=`Consultant ${MODELS.length} models per a ${F.length} llocs…`;
   const R=await Promise.allSettled(G.map(async g=>{
     const r=await api(`${URLF}&hourly=temperature_2m,precipitation,weather_code,cloud_cover,wind_gusts_10m,wind_direction_10m&latitude=${g.map(p=>p.lat)}&longitude=${g.map(p=>p.lon)}&elevation=${g.map(p=>p.e)}`);
@@ -519,8 +646,8 @@ async function carrega(){
   edat();carregant=0;const mal=R.filter(x=>x.status=='rejected').map(x=>x.reason);
   if(!mal.length)return tot();
   const lim=mal.some(e=>e instanceof Limit),falten=PTS.filter(p=>!fresc(p)),vell=falten.filter(p=>DATA[p.n]).map(p=>QUAN[p.n]);
-  tot();carregant=lim?1:0;
-  $('avis').innerHTML=(vell.length?`<b>En ${vell.length} llocs veus dades de fa ${Math.max(2,Math.round((Date.now()-Math.min(...vell))/36e5))} h: no les facis servir per decidir.</b> `:'')
+  tot();carregant=lim?2:0;
+  $('alerta').hidden=false;$('alerta').innerHTML=(vell.length?`<b>En ${vell.length} llocs veus dades de fa ${Math.max(2,Math.round((Date.now()-Math.min(...vell))/36e5))} h: no les facis servir per decidir.</b> `:'')
     +(lim?`Falten ${falten.length} llocs: s'ha arribat al límit de consultes per minut. Els torno a demanar d'aquí a un minut.`:`No arriba la previsió de ${falten.length} llocs. Comprova la connexió. <button class="b" id="torna">Torna-ho a provar</button>`);
   if(lim)setTimeout(()=>{carregant=0;carrega()},62e3);else $('torna').onclick=carrega;
 }
@@ -605,6 +732,8 @@ document.addEventListener('click',e=>{
   else if(x.r){const p=TROB[x.r];map.setView([p.lat,p.lon],11);$('q').value='';tria(p)}
   else if(x.a=='tanca'){vol++;S.sel=S.det=null;$('detall').hidden=true;$('inici').hidden=false;tot()}
   else if(x.a=='reintenta')tria(S.sel);
+  else if(x.v){niv=+x.v;store.set('tm-niv',niv);pinta()}
+  else if(x.a=='anima'){anima=!anima;clau='';pinta()}
   else if(x.a=='fav'){
     let f=store.get('tm-fav')||[];const p=S.sel,i=f.findIndex(q=>q.lat==p.lat&&q.lon==p.lon);
     if(i>=0)f.splice(i,1);else f.push({n:p.n=='Punt del mapa'?`Punt a ${S.det.e} m`:p.n,lat:p.lat,lon:p.lon,e:S.det.e});
