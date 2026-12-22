@@ -4,7 +4,9 @@ Mapa del temps per al Pirineu, Catalunya i Espanya que compara 7 models meteorol
 
 La capa «Tot» ajunta cel, temperatura, ràfega, allaus i veredicte, i el vent es mou sobre el mapa (vent mitjà del model ICON; orientatiu, no el d’un cim).
 
-Els colors del vent segueixen l’estil de Windy, i la capa «Neu» ensenya la neu nova prevista i el gruix mesurat a les estacions.
+El color del vent és progressiu i surt de les ràfegues als cims, i la capa «Neu» ensenya la neu nova prevista i el gruix mesurat a les estacions.
+
+És només per a muntanya: no hi ha pobles ni ciutats. En apropar el mapa hi surten més cims del Pirineu i Catalunya, © col·laboradors d’OpenStreetMap, sota llicència [ODbL](https://opendatacommons.org/licenses/odbl/).
 
 **És una ajuda per decidir, no una garantia.** Un temps favorable no vol dir que la ruta sigui segura.
 
