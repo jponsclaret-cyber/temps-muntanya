@@ -8,7 +8,9 @@ El color del vent és progressiu i surt de les ràfegues als cims, i la capa «N
 
 És només per a muntanya: no hi ha pobles ni ciutats. En apropar el mapa hi surten més cims del Pirineu i Catalunya, © col·laboradors d’OpenStreetMap, sota llicència [ODbL](https://opendatacommons.org/licenses/odbl/).
 
-En triar un cim es dibuixa un radi de 50 km amb el pitjor de les pròximes 12 o 24 hores, els perills en colors i el cim més tranquil del voltant. No hi ha radar, llamps en directe ni avisos oficials.
+En triar un cim es dibuixa un radi de 50 km amb el pitjor de les pròximes 12 o 24 hores, els perills en colors i el cim més tranquil del voltant. No hi ha radar ni llamps en directe.
+
+Avisos oficials d’AEMET, Météo-France (6 departaments del Pirineu) i Andorra a través d’[EUMETNET – MeteoAlarm](https://www.meteoalarm.org); no inclou els del Meteocat. La carpeta `avisos-worker` és el programa (Cloudflare Workers) que els repeteix sense modificar-los. `zones.json`: delimitació de zones © AEMET i IGN Admin Express (Licence Ouverte), via france-geojson, simplificades.
 
 A baix, un fil de temps continu de 7 dies; amb un cim triat hi surt la seva previsió cada 3 hores. Al telèfon, els botons del mapa queden darrere de «☰».
 

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://unpkg.com/leaflet@1.9.4/; style-src 'unsafe-inline' https://unpkg.com/leaflet@1.9.4/; img-src data: https://*.tile.opentopomap.org https://unpkg.com/leaflet@1.9.4/; connect-src https://api.open-meteo.com https://geocoding-api.open-meteo.com https://bpa.icgc.cat https://analisi.transparenciacatalunya.cat; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://unpkg.com/leaflet@1.9.4/; style-src 'unsafe-inline' https://unpkg.com/leaflet@1.9.4/; img-src data: https://*.tile.opentopomap.org https://unpkg.com/leaflet@1.9.4/; connect-src 'self' https://avisos-muntanya.calpremset.workers.dev https://api.open-meteo.com https://geocoding-api.open-meteo.com https://bpa.icgc.cat https://analisi.transparenciacatalunya.cat; base-uri 'none'; form-action 'none'">
 <title>Temps a muntanya</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 <style>
@@ -63,6 +63,11 @@ a{color:inherit;text-underline-offset:3px}
 .v50{display:grid;gap:8px}
 .cartell{border-radius:8px;color:#fff;padding:10px 12px;font-size:13px}
 .cartell b{display:block;font:700 22px/1.15 var(--t)}
+.avisos ul{list-style:none;margin:6px 0;padding:0;display:grid;gap:8px}
+.avisos li{border-left:7px solid;background:var(--soft);border-radius:4px;padding:6px 10px;display:grid;gap:2px;font-size:14px;line-height:1.35}
+.avisos li b{font:700 17px var(--t)}.avisos li b span{border-radius:3px;padding:0 5px;text-transform:capitalize}
+.avisos h3{margin-bottom:6px}.avisos p{margin-top:6px}.avisos p[lang=en]{font-size:11.5px}
+.avisos .noho{background:var(--midb);border-radius:6px;padding:8px 10px;font-weight:600}
 .rajoles{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .rj{display:block;text-align:left;border-radius:7px;padding:7px 9px;font-size:12.5px;line-height:1.3;color:#fff}
 .rj b{display:block;font:700 22px/1.2 var(--t)}
@@ -86,6 +91,7 @@ a{color:inherit;text-underline-offset:3px}
 .pin.tot.v1{background:#fcebc6;border:1.5px solid #9a6200}
 .pin.tot.v2{background:#fbdedd;border:2.5px solid #b81722}
 .pin.tot.v3{border-style:dashed}
+.pin.tot u{position:absolute;top:-10px;left:-9px;width:14px;text-align:center;text-decoration:none;font:800 11px/14px var(--t);border-radius:50%;box-shadow:0 0 0 1px #182629}
 .pin.tot i{position:absolute;top:-10px;right:-11px;font:700 10px/1.3 var(--t);border-radius:4px;padding:0 3px;box-shadow:0 0 0 1px #182629}
 #vc,#nc{position:absolute;z-index:500;bottom:78px;left:12px;display:flex;align-items:center;background:var(--bg);border-radius:6px;box-shadow:0 1px 6px #0006;overflow:hidden}
 #vc button,#vc a,#nc button,#nc a{min-height:40px;padding:0 11px;font-weight:500;display:flex;align-items:center}
@@ -113,6 +119,7 @@ a{color:inherit;text-underline-offset:3px}
 #fil button[aria-pressed=true]{color:var(--ink);box-shadow:inset 0 0 0 2.5px var(--gr);background:var(--soft)}
 .fh{--a:30px}
 #fil .ple .fh,.hfh{--a:24px}
+.fa{--a:15px;font-size:11px;font-weight:700}
 .fi{--a:24px}.fi svg{width:22px;height:22px;vertical-align:middle}
 .ft{--a:18px;color:var(--ink);font-size:15px}
 .fs{--a:16px;font-size:13px}
@@ -241,10 +248,11 @@ details ul{margin:0;padding-left:18px}
       <li>Si apropes el mapa hi surten més cims; de molt a prop, amb el nom. La neu a terra mesurada i les allaus no canvien.</li>
       <li>Color del vent a «Cims»: és la mateixa ràfega prudent dels números, estesa al voltant de cada cim; entre cims és una estimació i lluny de qualsevol cim no es pinta. A «1.500 m» i «3.000 m» és vent mitjà, no ràfegues, del model alemany ICON, amb dades cada 60 km (cada 150 km lluny del Pirineu i Catalunya), i no s'ha comprovat amb cap estació.</li>
       <li>Neu: «nova prevista» suma la que donen els models des d'avui a les 0 h; no compta la que el vent mou ni la que es fon. «A terra» són mesures de les estacions del Meteocat. No substitueix el butlletí d'allaus.</li>
+      <li>Avisos oficials: AEMET, Météo-France (6 departaments del Pirineu) i Andorra, a través d'<a href="https://www.meteoalarm.org" target="_blank" rel="noopener">EUMETNET – MeteoAlarm</a>. No inclou els del Meteocat. Es tornen a llegir cada 5 minuts amb la pàgina oberta. Un avís groc dona precaució; taronja o vermell, advers. Les zones són les d'AEMET i els contorns dels departaments (france-geojson), simplificats: a la ratlla entre dues zones compten les dues.</li>
       <li>Allaus: butlletí de l'<a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">ICGC</a>, només Catalunya. Per sobre de 1.600 m i de novembre a maig, si no n'hi ha, surt precaució. Mesures: estacions del Meteocat, dades obertes de la Generalitat.</li>
       <li>És una ajuda per decidir, no una garantia: un temps favorable no vol dir que la ruta sigui segura.</li>
     </ul>
-    <p class="mut">Mapa: OpenTopoMap. Cerca: Open-Meteo i GeoNames. Cims afegits: © OpenStreetMap (ODbL).</p>
+    <p class="mut">Mapa: OpenTopoMap. Cerca: Open-Meteo i GeoNames. Cims afegits: © OpenStreetMap (ODbL). Zones d'avís: delimitació © AEMET i IGN Admin Express (Licence Ouverte), via france-geojson, simplificades.</p>
   </details>
 </div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
@@ -1796,6 +1804,7 @@ function resum(B,d,p,ix){
   if(r.fg)add(1,'Boira probable.');
   if(r.n<4)add(1,`Només ${r.n} models arriben a aquest dia.`);
   const al=p&&allaus(p,d);if(al)add(...al);
+  const av=p&&typeof avisVerd=='function'&&avisVerd(p,d,ix);if(av)add(...av);
   r.l=Math.max(0,...m.map(x=>x[0]));r.q=r.l||(d>=3?3:0);r.m=m.sort((a,x)=>x[0]-a[0]).map(x=>x[1]);
   r.k=tipus({T:(r.t0+r.t1)/2,mm:r.mm,v:r.v,n:r.n,c:r.c,st:r.st,fg:r.fg});
   r.p=r.l*1000+r.c+r.f*100+r.g;
@@ -1846,6 +1855,145 @@ async function carregaEstacions(){
   }catch{errOBS=true}
   tot();
 }
+/* ---- Avisos oficials (EUMETNET – MeteoAlarm), repetits per un programa nostre perquè el navegador els pugui llegir ---- */
+const AVISOS_URL='https://avisos-muntanya.calpremset.workers.dev';
+const TIPUS_AV={1:['Vent','V'],2:['Neu o gel','N'],3:['Tempesta','T'],4:['Boira','B'],5:['Calor','C'],6:['Fred','F'],8:['Incendi forestal','I'],9:['Allaus','A'],10:['Pluja','P'],12:['Inundació','In'],13:['Pluja i inundació','P']};
+const NIV_AV={2:['groc','#f5d327','#101a1c'],3:['taronja','#ee8018','#101a1c'],4:['vermell','#c3141c','#fff']};
+const PAIS_AV={ES:['spain','AEMET'],FR:['france','Météo-France'],AD:['andorra',"Servei Meteorològic d'Andorra"]};
+/* Fins a quants dies endavant se solen publicar */
+const HOR_AV={ES:2,FR:1,AD:1},tipAv=t=>TIPUS_AV[t]||['Altres','!'];
+let AVIS={t:0,ok:{},llista:[],sense:[]},ZONES_AV=null,avisEnCurs=false,zonesMemo={};
+const normAv=s=>String(s).toLowerCase().normalize('NFD').replace(/[^a-z0-9 ]/g,'').replace(/ +/g,' ').trim();
+function zonaAv(pais,nom,rings,codi){
+  const P=rings.flat(),xs=P.map(q=>q[0]),ys=P.map(q=>q[1]);
+  return{pais,nom,codi,rings,bb:[Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)]};
+}
+/* km des del punt fins a la zona (0 si és a dins) */
+function distZona(Z,lat,lon,max){
+  const k=Math.cos(lat*Math.PI/180),m=max/111.2;
+  if(lon<Z.bb[0]-m/k||lon>Z.bb[2]+m/k||lat<Z.bb[1]-m||lat>Z.bb[3]+m)return Infinity;
+  if(Z.rings.filter(R=>dins(R,lon,lat)).length%2)return 0;
+  let d=Infinity;
+  for(const R of Z.rings)for(let i=0;i<R.length;i++){
+    const a=R[i],b=R[(i+1)%R.length],ax=(a[0]-lon)*k,ay=a[1]-lat,dx=(b[0]-a[0])*k,dy=b[1]-a[1],t=Math.max(0,Math.min(1,-(ax*dx+ay*dy)/(dx*dx+dy*dy||1)));
+    d=Math.min(d,Math.hypot(ax+t*dx,ay+t*dy));
+  }
+  return d*111.2<=max?d*111.2:Infinity;
+}
+/* Zones fixes (Espanya i els 6 departaments francesos del Pirineu) a menys de r km del punt */
+function zonesProp(lat,lon,r){
+  const k=lat+','+lon+','+r;
+  return zonesMemo[k]??=(ZONES_AV||[]).map(z=>({z,d:distZona(z,lat,lon,r)})).filter(x=>x.d<=r);
+}
+const aAndorra=(lat,lon,r)=>km({lat,lon},{lat:42.54,lon:1.6})<=r+14;
+async function carregaZones(){
+  if(ZONES_AV)return;
+  const r=await fetch('zones.json');if(!r.ok)throw new Error('zones');
+  ZONES_AV=(await r.json()).map(([pais,nom,rings,codi])=>zonaAv(pais,nom,rings.map(a=>{const R=[];for(let i=0;i<a.length;i+=2)R.push([a[i]/1000,a[i+1]/1000]);return R}),codi));
+  zonesMemo={};
+}
+/* Del que arriba, només els avisos vigents de groc en amunt; els de mar, no */
+function llegeixAvisos(pais,d,sense){
+  if(!d||!Array.isArray(d.warnings))throw new Error('format');
+  const out=[];
+  for(const {alert:a} of d.warnings){
+    const i=a&&a.info&&a.info[0];
+    if(!i||a.status!='Actual'||a.msgType=='Cancel')continue;
+    const P=Object.fromEntries((i.parameter||[]).map(x=>[x.valueName,x.value])),niv=Math.min(4,parseInt(P.awareness_level)),tip=parseInt(P.awareness_type),
+      inici=Date.parse(i.onset||i.effective||a.sent),fi=Date.parse(i.expires);
+    if(!(niv>=2)||tip==7||!(fi>Date.now()))continue;
+    for(const ar of i.area||[]){
+      let zones=[];
+      if(pais=='ES'){
+        zones=ZONES_AV.filter(z=>z.pais=='ES'&&normAv(z.nom)==normAv(ar.areaDesc));
+        if(!zones.length&&!/^Costa/.test(ar.areaDesc))sense.add(ar.areaDesc);
+      }else if(pais=='FR')zones=ZONES_AV.filter(z=>z.pais=='FR'&&((ar.geocode||[]).some(g=>g.value==z.codi)||normAv(z.nom)==normAv(ar.areaDesc)));
+      else{
+        const R=[].concat(ar.polygon||[]).map(s=>String(s).trim().split(/\s+/).map(q=>{const [y,x]=q.split(',').map(Number);return[x,y]})).filter(r=>r.length>3);
+        if(R.length)zones=[zonaAv('AD',ar.areaDesc,R)];else sense.add(ar.areaDesc);
+      }
+      for(const z of zones)out.push({pais,niv,tip,inici,fi,z,text:i.description||i.headline||i.event||'',emes:Date.parse(a.sent)});
+    }
+  }
+  return out;
+}
+async function carregaAvisos(){
+  if(avisEnCurs)return;avisEnCurs=true;
+  try{
+    await carregaZones();
+    const ok={},llista=[],sense=new Set();
+    await Promise.all(Object.entries(PAIS_AV).map(async([k,[nom]])=>{
+      try{
+        const r=await fetch(`${AVISOS_URL}/${nom}`,{signal:AbortSignal.timeout(25e3)});if(!r.ok)throw new Error(r.status);
+        llista.push(...llegeixAvisos(k,await r.json(),sense));ok[k]=true;
+      }catch{
+        /* Si falla, es conserven els que ja se sabien, però es diu que en poden faltar */
+        llista.push(...AVIS.llista.filter(w=>w.pais==k&&w.fi>Date.now()));
+      }
+    }));
+    AVIS={provat:true,t:Date.now(),ok,llista,sense:[...sense]};
+  }catch{AVIS={provat:true,t:0,ok:{},llista:[],sense:[]}}
+  avisEnCurs=false;tot();
+}
+/* Més de 15 minuts sense poder-los llegir: no se sap */
+const avisFresc=()=>Date.now()-AVIS.t<9e5;
+/* Avisos a menys de r km i dins de les hores t0-t1. «falta» vol dir que no es pot assegurar que hi siguin tots */
+function avisosA(lat,lon,r,t0=0,t1=Infinity){
+  const Z=zonesProp(lat,lon,r),paisos=new Set(Z.map(x=>x.z.pais));if(aAndorra(lat,lon,r))paisos.add('AD');
+  const L=!avisFresc()?[]:AVIS.llista.filter(w=>w.fi>t0&&w.inici<t1).map(w=>({...w,d:w.pais=='AD'?distZona(w.z,lat,lon,r):Z.find(x=>x.z===w.z)?.d??Infinity})).filter(w=>w.d<=r);
+  return{L,fora:!!ZONES_AV&&!paisos.size,falta:!avisFresc()||[...paisos].some(k=>!AVIS.ok[k])||(paisos.has('ES')&&AVIS.sense.length>0),
+    hor:paisos.size?Math.min(...[...paisos].map(k=>HOR_AV[k])):0};
+}
+const tIx=i=>{const x=dia(i>>3);x.setHours(i%8*3);return +x};
+const finsIx=ix=>tIx(ix[ix.length-1])+108e5;
+const perNivell=L=>{const M=new Map();for(const w of L)M.set(w.tip,Math.max(M.get(w.tip)||0,w.niv));return[...M].sort((a,b)=>b[1]-a[1])};
+/* Un avís oficial pesa en el veredicte: groc és precaució; taronja i vermell, advers */
+function avisVerd(p,d,ix){
+  const I=ix||[3,4,5].map(i=>d*8+i),T=perNivell(avisosA(p.lat,p.lon,3,tIx(I[0]),finsIx(I)).L);
+  if(!T.length)return null;
+  return[T[0][1]>=3?2:1,`Avís oficial: ${T.map(([t,n])=>`${tipAv(t)[0].toLowerCase()} (${NIV_AV[n][0]})`).join(', ')}.`];
+}
+/* Etiqueta curta per al mapa */
+function badgeAv(p,d){
+  const T=perNivell(avisosA(p.lat,p.lon,3,tIx(d*8+3),tIx(d*8+5)+108e5).L);if(!T.length)return'';
+  const n=NIV_AV[T[0][1]];return`<u style="background:${n[1]};color:${n[2]}" aria-label="avís oficial ${n[0]}">!</u>`;
+}
+const xip=(f,c,t)=>`<span style="background:${f};color:${c}">${t}</span>`;
+function xipsAvisos(p,ix){
+  const A=avisosA(p.lat,p.lon,50,tIx(ix[0]),finsIx(ix)),T=perNivell(A.L);
+  const x=T.map(([t,n])=>xip(NIV_AV[n][1],NIV_AV[n][2],`⚠ Avís ${NIV_AV[n][0]}: ${tipAv(t)[0].toLowerCase()}`));
+  if(A.fora)x.push(xip('#565c66','#fff','Avisos: aquí no ho sé'));
+  else if(A.falta)x.push(xip('#565c66','#fff','Avisos: no ho sé'));
+  else if(!T.length)x.push(ix[ix.length-1]>>3>A.hor?xip('#565c66','#fff','Avisos: encara sense publicar'):xip('#2e7d32','#fff','Sense avisos oficials'));
+  return x.join('');
+}
+const quanAv=t=>{const x=new Date(t);return`${new Intl.DateTimeFormat('ca',{weekday:'short',day:'numeric'}).format(x).replace('.','')}, ${hhmm(x.getHours()+x.getMinutes()/60)}`};
+function seccioAvisos(p){
+  const A=avisosA(p.lat,p.lon,50),G=new Map();
+  for(const w of A.L){
+    const k=[w.pais,w.tip,w.niv,w.inici,w.fi,w.text].join('|'),g=G.get(k);
+    if(g){g.zones.set(w.z.nom,Math.min(w.d,g.zones.get(w.z.nom)??Infinity));g.d=Math.min(g.d,w.d)}else G.set(k,{...w,zones:new Map([[w.z.nom,w.d]])});
+  }
+  const L=[...G.values()].sort((a,b)=>(a.d>3)-(b.d>3)||b.niv-a.niv||a.inici-b.inici);
+  const una=w=>{const n=NIV_AV[w.niv];return`<li style="border-color:${n[1]}"><b><span style="background:${n[1]};color:${n[2]}">${n[0]}</span> ${tipAv(w.tip)[0]}</b>
+    <span>${(([cim,volt])=>(cim.length?`Al cim (${esc(cim.join(', '))})${volt.length?` i al voltant: ${esc(volt.join(', '))}`:''}`:`A ${Math.round(w.d)} km: ${esc(volt.join(', '))}`))([1,0].map(c=>[...w.zones].filter(([,d])=>(d<=3)==!!c).map(([n])=>n)))}. De ${quanAv(w.inici)} a ${quanAv(w.fi)}.</span>
+    <q lang="${w.pais=='FR'?'fr':w.pais=='ES'?'es':'ca'}">${esc(w.text)}</q><span class="mut">${PAIS_AV[w.pais][1]}, emès ${quanAv(w.emes)}.</span></li>`};
+  const web='<a href="https://www.meteoalarm.org" target="_blank" rel="noopener">www.meteoalarm.org</a>';
+  return`<div class="avisos"><h3>Avisos oficials, 50 km al voltant</h3>
+    ${A.fora?`<p class="noho">Aquest lloc no és a cap zona que jo sàpiga consultar. Mira ${web}.</p>`:A.falta?`<p class="noho">${avisFresc()?'No he pogut comprovar tots els avisos':'No he pogut llegir els avisos'}: no donis per fet que no n'hi ha. Mira ${web}.</p>`:!L.length?'<p>Ara mateix no n\'hi ha cap de publicat (de groc en amunt).</p>':''}
+    ${avisFresc()&&AVIS.sense.length?`<p class="noho">Hi ha avisos en zones que no sé situar: ${esc(AVIS.sense.join(', '))}.</p>`:''}
+    ${L.length?`<ul>${L.slice(0,8).map(una).join('')}</ul>${L.length>8?`<details><summary>${L.length-8} avisos més</summary><ul>${L.slice(8).map(una).join('')}</ul></details>`:''}`:''}
+    <p class="mut">A la fila «avís» del fil del temps: V vent, N neu o gel, T tempesta, P pluja, F fred, C calor, B boira, A allaus, I incendi; «·» vol dir encara sense publicar i «?» que no ho sé.</p>
+    <p class="mut">Se solen publicar només per a avui i demà o demà passat. No inclou els del Meteocat.${avisFresc()?` Llegits a les ${hhmm(new Date(AVIS.t).getHours()+new Date(AVIS.t).getMinutes()/60)}.`:''} Font: EUMETNET – MeteoAlarm, ${web}.</p>
+    <p class="mut" lang="en">Time delays between this website and the www.meteoalarm.org website are possible. For the most up-to-date awareness information as published by the participating National Meteorological and Hydrological Services, please refer to www.meteoalarm.org.</p></div>`;
+}
+/* Fila del fil del temps: avisos al cim en aquestes 3 hores */
+function filAvis(p,i){
+  const A=avisosA(p.lat,p.lon,3,tIx(i),tIx(i)+108e5),T=perNivell(A.L);
+  if(T.length){const n=NIV_AV[T[0][1]];return`<span class="fa" style="background:${n[1]};color:${n[2]}" title="avís ${n[0]}">${T.map(([t])=>tipAv(t)[1]).join('')}</span>`}
+  return`<span class="fa">${A.fora||A.falta?'?':i>>3>A.hor?'·':''}</span>`;
+}
+
 const km=(a,b)=>111.2*Math.hypot(a.lat-b.lat,(a.lon-b.lon)*Math.cos(a.lat*Math.PI/180));
 const propera=p=>OBS.map(o=>({o,k:km(p,o),s:km(p,o)/20+Math.abs(p.e-o.e)/350})).filter(x=>x.k<35&&Math.abs(p.e-x.o.e)<900).sort((a,b)=>a.s-b.s)[0];
 function tipus(b,nit){
@@ -1895,7 +2043,7 @@ function pin(b,p){
   let f='#fff',c='#182629',t;
   if(S.capa=='tot'){
     const r=resum(p.B||DATA[p.n],S.d,p),z=p.e>=1600&&BPA&&BPA[zonaDe(p)],g=z&&iso(dia(S.d))<=z.fins?+z.grau_perill_primari:0;
-    return`<div class="pin tot v${r?r.q:''}${S.sel&&S.sel.n==p.n&&S.sel.lat==p.lat?' sel':''}"><span>${ic(tipus(b,esNit(p,S.d,S.h)))}${gr(b.T)}</span><span>${flt(b.w,9)}${b.g>=40?`<b class="r" style="background:${esc1(b.g,CV)[1]};color:${esc1(b.g,CV)[2]}">${b.g}</b>`:b.g??'?'}</span>${g?`<i style="background:${GRAU[g][1]};color:${GRAU[g][2]}" aria-label="perill d'allaus ${g}">▲${g}</i>`:''}</div>`;
+    return`<div class="pin tot v${r?r.q:''}${S.sel&&S.sel.n==p.n&&S.sel.lat==p.lat?' sel':''}"><span>${ic(tipus(b,esNit(p,S.d,S.h)))}${gr(b.T)}</span><span>${flt(b.w,9)}${b.g>=40?`<b class="r" style="background:${esc1(b.g,CV)[1]};color:${esc1(b.g,CV)[2]}">${b.g}</b>`:b.g??'?'}</span>${g?`<i style="background:${GRAU[g][1]};color:${GRAU[g][2]}" aria-label="perill d'allaus ${g}">▲${g}</i>`:''}${badgeAv(p,S.d)}</div>`;
   }
   if(S.capa=='cel')t=ic(tipus(b,esNit(p,S.d,S.h)))+gr(b.T);
   else if(S.capa=='temp'){[,f,c]=esc1(b.T,CT);t=gr(b.T)}
@@ -2019,7 +2167,7 @@ function peu(){
   const vent=S.capa!='tot'&&S.capa!='vent'?'':hiHaVent()?(niv==3?' Color: la ràfega als cims (entre cims, estimada).':` Color i línies: vent mitjà ${NIV[niv][1]} (les ràfegues són més fortes).`):ventMal&&niv!=3?' El vent en moviment no ha arribat.':'';
   if(S.capa!='tot')return`<span class="llarg">${CAPES[S.capa]}, ${q}. ${PEU[S.capa]}.${vent}</span>${hiHaVent()?escala():''}`;
   const col=S.d==0&&new Date().getHours()>=18?' El dia ja s\'ha acabat: sense veredicte.':` Color del dia: ${(S.d>=3?[3,1,2]:[0,1,2]).map(i=>`<span class="est e${i}">${EST[i].toLowerCase()}</span>`).join(' ')}.`;
-  return`<span class="llarg">${q[0].toUpperCase()+q.slice(1)}. Número: ràfega prudent (km/h).${vent}${col}</span>${hiHaVent()?escala():''}`;
+  return`<span class="llarg">${q[0].toUpperCase()+q.slice(1)}. Número: ràfega prudent (km/h).${vent}${col}</span>${hiHaVent()?escala():''}${AVIS.provat&&(!avisFresc()||Object.keys(AVIS.ok).length<3)?' <b>Avisos oficials: no els puc comprovar.</b>':''}`;
 }
 
 /* ---- Neu: nova prevista (acumulada) i gruix mesurat a terra ---- */
@@ -2290,7 +2438,7 @@ function perills(R){
 function avis50(R){
   const P=perills(R),ch=(x,t)=>`<span style="background:${x.f};color:${x.c}">${t}</span>`;
   return`<div class="cap50"><b>${esc(R.p.n)}, 50 km al voltant</b>${triaHores(true)}</div><div class="gran">${quanF(R.ix)}.</div>
-    <div class="chips">${ch(P.vent,'Ràfega '+R.r.g)}${ch(P.fred,'Sensació '+P.fred.v)}${ch(P.neu,R.jo.cm>=1?'Neu '+P.neu.v:R.r.mm>=.3?P.neu.v:R.r.v/R.r.n>=.3?(R.r.t1<=1?'Pot nevar':'Pot ploure'):'Sec')}${ch(P.allaus,'Allaus '+(R.grau||(R.senseB?'?':'—')))}${R.tempesta?ch(P.temp,'Tempesta'):''}${R.r.fg?ch(P.boira,'Boira'):''}</div>
+    <div class="chips">${xipsAvisos(R.p,R.ix)}${ch(P.vent,'Ràfega '+R.r.g)}${ch(P.fred,'Sensació '+P.fred.v)}${ch(P.neu,R.jo.cm>=1?'Neu '+P.neu.v:R.r.mm>=.3?P.neu.v:R.r.v/R.r.n>=.3?(R.r.t1<=1?'Pot nevar':'Pot ploure'):'Sec')}${ch(P.allaus,'Allaus '+(R.grau||(R.senseB?'?':'—')))}${R.tempesta?ch(P.temp,'Tempesta'):''}${R.r.fg?ch(P.boira,'Boira'):''}</div>
     ${faltaRadi(R)}<div class="gran">${hiHaVent()?escala():''}</div>`;
 }
 function panel50(R){
@@ -2300,6 +2448,7 @@ function panel50(R){
   return`<div class="v50">
   <div class="cap50"><h3>Previsió de ${S.hores} h</h3>${triaHores()}</div>
   <div class="cartell" style="background:${fons}"><b>${VER[r.q]}</b>${quanF(ix)}. ${(r.m.length?r.m:['Sense pluja, vent fort ni fred intens.']).join(' ')}</div>
+  ${seccioAvisos(p)}
   ${R.falta?`<p>${faltaRadi(R)}</p>`:''}
   <div class="rajoles">${Object.values(P).map(rj).join('')}
   ${calma?`<button class="rj ample" data-p="${TOTS.indexOf(calma.q)}" style="background:${['#2e7d32','#8a5a00','#b3161b','#47606b'][calma.r.q]}">${R.falta?`El més tranquil dels ${R.amb.length} cims que tinc`:calma.r.l>=2?'Tot el radi és advers. El menys dolent':'El més tranquil del radi'}<b>${esc(calma.q.n)}, ${calma.r.g} km/h</b>${EST[calma.r.q]}. ${calma.q.e} m, a ${Math.round(km(p,calma.q))} km. Toca per veure'l.</button>`:''}</div>
@@ -2319,7 +2468,7 @@ function pinta50(){
     const q=map.latLngToContainerPoint([x.q.lat,x.q.lon]),sel=x===R.jo;
     if(pos.some(o=>Math.abs(o.x-q.x)<64&&Math.abs(o.y-q.y)<(x.cm>=1?70:56)))continue;
     pos.push(q);const g=grauD(x.q),col=esc1(x.r.g,CV);
-    const html=`<div class="pin tot v${x.r.q}${sel?' sel':''}${x===R.calma?' calma':''}"><span>${ic(x.r.k)}${gr(x.r.t0)}</span><span>${x.w!=null?flt(x.w,9):''}<b class="r" style="background:${col[1]};color:${col[2]}">${x.r.g}</b></span>${x.cm>=1?`<span class="nv">${x.cm} cm</span>`:''}${g?`<i style="background:${GRAU[g][1]};color:${GRAU[g][2]}">▲${g}</i>`:''}<em class="nom">${esc(x.q.n)}</em></div>`;
+    const html=`<div class="pin tot v${x.r.q}${sel?' sel':''}${x===R.calma?' calma':''}"><span>${ic(x.r.k)}${gr(x.r.t0)}</span><span>${x.w!=null?flt(x.w,9):''}<b class="r" style="background:${col[1]};color:${col[2]}">${x.r.g}</b></span>${x.cm>=1?`<span class="nv">${x.cm} cm</span>`:''}${g?`<i style="background:${GRAU[g][1]};color:${GRAU[g][2]}">▲${g}</i>`:''}${badgeAv(x.q,S.d)}<em class="nom">${esc(x.q.n)}</em></div>`;
     L.marker([x.q.lat,x.q.lon],{icon:L.divIcon({className:'',html,iconSize:[0,0]}),alt:x.q.n,riseOnHover:true,zIndexOffset:sel?1000:0}).addTo(capa)
       .bindTooltip(`${esc(x.q.n)}, ${x.q.e} m<br>${EST[x.r.q]}`,{direction:'top',offset:[0,-28]}).on('click',()=>{if(!sel)tria(x.q)});
   }
@@ -2383,8 +2532,8 @@ function filCol(d,h){
   if(p){
     if(b){
       const g=esc1(b.g||0,CV),m=b.v?esc1(b.mm,CP):null;
-      x+=`<span class="fi">${ic(tipus(b,nit))}</span><span class="ft">${gr(b.T)}</span><span class="fs">${gr(sensacio(b.T,b.g))}</span><span class="fr"${m?` style="background:${m[1]};color:${m[2]}"`:''}>${m?(b.mm<.3?'&lt;0,3':b.mm<10?b.mm.toFixed(1).replace('.',','):Math.round(b.mm)):''}</span><span class="fg" style="background:${g[1]};color:${g[2]}">${b.g??'?'}</span><span class="fd">${flt(b.w,12)}</span>`;
-    }else x+=['fi','ft','fs','fr','fg','fd'].map(c=>`<span class="${c}">${c=='ft'?'·':''}</span>`).join('');
+      x+=filAvis(p,i)+`<span class="fi">${ic(tipus(b,nit))}</span><span class="ft">${gr(b.T)}</span><span class="fs">${gr(sensacio(b.T,b.g))}</span><span class="fr"${m?` style="background:${m[1]};color:${m[2]}"`:''}>${m?(b.mm<.3?'&lt;0,3':b.mm<10?b.mm.toFixed(1).replace('.',','):Math.round(b.mm)):''}</span><span class="fg" style="background:${g[1]};color:${g[2]}">${b.g??'?'}</span><span class="fd">${flt(b.w,12)}</span>`;
+    }else x+=['fa','fi','ft','fs','fr','fg','fd'].map(c=>`<span class="${c}">${c=='ft'?'·':''}</span>`).join('');
   }
   return`<button data-t="${i}" class="${nit?'nit':''}${passat?' passat':''}" aria-pressed="${i==S.d*8+S.h}" aria-label="${curt(d)}, ${h*3} h${b?`, ${Math.round(b.T)} graus, ràfega ${b.g??'desconeguda'}`:''}">${x}</button>`;
 }
@@ -2392,7 +2541,7 @@ function fil(){
   const F=$('fil'),x=F.scrollLeft,ple=!!S.sel;
   F.innerHTML=[...Array(7)].map((_,d)=>`<div class="dj${ple?' ple':''}"><b>${d==0?'Avui, '+curt(0):d==1?'Demà, '+curt(1):fmt(d,{weekday:'long',day:'numeric'})}</b><div class="hh">${[...Array(8)].map((_,h)=>filCol(d,h)).join('')}</div></div>`).join('');
   $('etq').className=ple?'ple':'';
-  $('etq').innerHTML=`<button id="play" aria-label="${joc?'Atura':'Reprodueix les hores'}"><svg viewBox="0 0 20 20" width="20" height="20"><path d="${joc?'M4 3h4v14H4zM12 3h4v14h-4z':'M5 2l12 8-12 8z'}" fill="currentColor"/></svg></button>`+(ple?[['fi',''],['ft','°C'],['fs','sens.'],['fr','mm'],['fg','km/h'],['fd','vent']].map(([c,t])=>`<span class="${c}">${t}</span>`).join(''):'');
+  $('etq').innerHTML=`<button id="play" aria-label="${joc?'Atura':'Reprodueix les hores'}"><svg viewBox="0 0 20 20" width="20" height="20"><path d="${joc?'M4 3h4v14H4zM12 3h4v14h-4z':'M5 2l12 8-12 8z'}" fill="currentColor"/></svg></button>`+(ple?[['fa','avís'],['fi',''],['ft','°C'],['fs','sens.'],['fr','mm'],['fg','km/h'],['fd','vent']].map(([c,t])=>`<span class="${c}">${t}</span>`).join(''):'');
   F.scrollLeft=x;
   const b=F.querySelector('[aria-pressed=true]'),i=S.d*8+S.h;
   /* Només es mou sol quan canvia l'hora triada i ha quedat fora de la vista */
@@ -2444,7 +2593,10 @@ $('cerca').addEventListener('submit',async e=>{
   $('res').innerHTML=TROB.length?TROB.slice(0,8).map((p,i)=>`<button class="b2" data-r="${i}">${esc(p.t)}</button>`).join(''):`<span class="mut">${err||`No trobo «${esc(q)}». `}Prova un altre nom o toca el lloc al mapa.</span>`;
 });
 $('fonts').textContent=`Compara ${MODELS.length} models de ${MODELS.length} serveis meteorològics: ${MODELS.map(m=>`${m[1]} (${m[2]})`).join(', ')}. Météo-France arriba a 4 o 5 dies i DMI a 2 o 3; la resta, a 7.`;
-favorits();tot();carrega();carregaAllaus();carregaEstacions();
+favorits();tot();carrega();carregaAllaus();carregaEstacions();carregaAvisos();
+/* MeteoAlarm demana que arribin amb menys de 10 minuts de retard */
+setInterval(()=>{if(!document.hidden)carregaAvisos()},3e5);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-AVIS.t>24e4)carregaAvisos()});
 new ResizeObserver(()=>map.invalidateSize()).observe($('mapa'));
 /* Si la pàgina queda oberta, es refresca sola quan les dades tenen més de 2 h */
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&hora&&!carregant){if(iso(new Date())!=DAY0)location.reload();else if(Date.now()-hora>VIGENT){carrega();carregaAllaus();carregaEstacions()}}});
