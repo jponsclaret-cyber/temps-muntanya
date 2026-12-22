@@ -21,3 +21,5 @@ A baix, un fil de temps continu de 7 dies; amb un cim triat hi surt la seva prev
 Dades: [Open-Meteo](https://open-meteo.com/), [ICGC](https://bpa.icgc.cat/), [dades obertes de la Generalitat](https://analisi.transparenciacatalunya.cat/). Mapa: OpenStreetMap i OpenTopoMap (CC-BY-SA).
 
 La carpeta `COMPROVACIO` serveix per comparar el càlcul de la pàgina amb el que van mesurar les estacions.
+
+La capa «Neu, a terra ara» pinta on els satèl·lits han vist neu els últims 8 dies (VIIRS; imatges de NASA EOSDIS Global Imagery Browse Services, GIBS) i fa el blanc més intens segons el gruix que calculen els models.

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://unpkg.com/leaflet@1.9.4/; style-src 'unsafe-inline' https://unpkg.com/leaflet@1.9.4/; img-src data: https://*.tile.opentopomap.org https://s3.amazonaws.com/elevation-tiles-prod/ https://unpkg.com/leaflet@1.9.4/; connect-src 'self' https://avisos-muntanya.calpremset.workers.dev https://api.open-meteo.com https://geocoding-api.open-meteo.com https://bpa.icgc.cat https://analisi.transparenciacatalunya.cat; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://unpkg.com/leaflet@1.9.4/; style-src 'unsafe-inline' https://unpkg.com/leaflet@1.9.4/; img-src data: https://*.tile.opentopomap.org https://s3.amazonaws.com/elevation-tiles-prod/ https://unpkg.com/leaflet@1.9.4/; connect-src 'self' https://gibs.earthdata.nasa.gov https://avisos-muntanya.calpremset.workers.dev https://api.open-meteo.com https://geocoding-api.open-meteo.com https://bpa.icgc.cat https://analisi.transparenciacatalunya.cat; base-uri 'none'; form-action 'none'">
 <title>Temps a muntanya</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 <style>
@@ -252,8 +252,8 @@ details ul{margin:0;padding-left:18px}
       <li>En triar un cim (o qualsevol punt) surt el cercle de 50 km amb el pitjor de les 12 o 24 h des de l'hora triada a baix, i es comparen fins a 24 cims del voltant. No hi ha radar ni llamps en directe.</li>
       <li>Si apropes el mapa hi surten més cims; de molt a prop, amb el nom. La neu a terra mesurada i les allaus no canvien.</li>
       <li>Color del vent a «Cims»: és la mateixa ràfega prudent dels números, estesa al voltant de cada cim; entre cims és una estimació i lluny de qualsevol cim no es pinta. A «1.500 m» i «3.000 m» és vent mitjà, no ràfegues, del model alemany ICON, amb dades cada 60 km (cada 150 km lluny del Pirineu i Catalunya), i no s'ha comprovat amb cap estació.</li>
-      <li>Neu: «nova prevista» suma la que donen els models des d'avui a les 0 h; no compta la que el vent mou ni la que es fon. «A terra» són mesures de les estacions del Meteocat. No substitueix el butlletí d'allaus.</li>
-      <li>Colors de temperatura i neu: els models donen el valor als cims i la pàgina el reparteix pel terreny segons l'altitud (6,5 °C menys cada 1.000 m), amb el relleu de <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a>. És una estimació, no una mesura, i no s'ha comprovat amb estacions. A la neu, «ratllat» vol dir que no hi ha dades.</li>
+      <li>Neu: «nova prevista» suma la que donen els models des d'avui a les 0 h; no compta la que el vent mou ni la que es fon. «A terra ara» pinta on el satèl·lit ha vist neu; les xifres són mesures de les estacions del Meteocat. No substitueix el butlletí d'allaus.</li>
+      <li>Colors de temperatura i neu: els models donen el valor als cims i la pàgina el reparteix pel terreny segons l'altitud (6,5 °C menys cada 1.000 m), amb el relleu de <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a>. A «Neu, a terra ara», on hi ha neu ve d'imatges de satèl·lit dels últims 8 dies (VIIRS, <a href="https://earthdata.nasa.gov/gibs" target="_blank" rel="noopener">NASA GIBS; imatges de NASA EOSDIS Global Imagery Browse Services) i la quantitat, del gruix que calculen els models, que a la primavera pot quedar molt curt. És una estimació, no una mesura, i no s'ha comprovat amb estacions. A la neu, «ratllat» vol dir que no hi ha dades.</li>
       <li>Avisos oficials: AEMET, Météo-France (6 departaments del Pirineu) i Andorra, a través d'<a href="https://www.meteoalarm.org" target="_blank" rel="noopener">EUMETNET – MeteoAlarm</a>. No inclou els del Meteocat. Es tornen a llegir cada 5 minuts amb la pàgina oberta. Un avís groc dona precaució; taronja o vermell, advers. Les zones són les d'AEMET i els contorns dels departaments (france-geojson), simplificats: a la ratlla entre dues zones compten les dues.</li>
       <li>Allaus: butlletí de l'<a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">ICGC</a>, només Catalunya. Per sobre de 1.600 m i de novembre a maig, si no n'hi ha, surt precaució. Mesures: estacions del Meteocat, dades obertes de la Generalitat.</li>
       <li>És una ajuda per decidir, no una garantia: un temps favorable no vol dir que la ruta sigui segura.</li>
@@ -1977,13 +1977,13 @@ const quanAv=t=>{const x=new Date(t);return`${new Intl.DateTimeFormat('ca',{week
 function seccioAvisos(p){
   const A=avisosA(p.lat,p.lon,50),G=new Map();
   for(const w of A.L){
-    const k=[w.pais,w.tip,w.niv,w.inici,w.fi,w.text].join('|'),g=G.get(k);
-    if(g){g.zones.set(w.z.nom,Math.min(w.d,g.zones.get(w.z.nom)??Infinity));g.d=Math.min(g.d,w.d)}else G.set(k,{...w,zones:new Map([[w.z.nom,w.d]])});
+    const k=[w.pais,w.tip,w.niv,w.inici,w.fi,w.emes].join('|'),g=G.get(k);
+    if(g){g.zones.set(w.z.nom,Math.min(w.d,g.zones.get(w.z.nom)??Infinity));g.d=Math.min(g.d,w.d);g.textos.add(w.text)}else G.set(k,{...w,zones:new Map([[w.z.nom,w.d]]),textos:new Set([w.text])});
   }
   const L=[...G.values()].sort((a,b)=>(a.d>3)-(b.d>3)||b.niv-a.niv||a.inici-b.inici);
   const una=w=>{const n=NIV_AV[w.niv];return`<li style="border-color:${n[1]}"><b><span style="background:${n[1]};color:${n[2]}">${n[0]}</span> ${tipAv(w.tip)[0]}</b>
     <span>${(([cim,volt])=>(cim.length?`Al cim (${esc(cim.join(', '))})${volt.length?` i al voltant: ${esc(volt.join(', '))}`:''}`:`A ${Math.round(w.d)} km: ${esc(volt.join(', '))}`))([1,0].map(c=>[...w.zones].filter(([,d])=>(d<=3)==!!c).map(([n])=>n)))}. De ${quanAv(w.inici)} a ${quanAv(w.fi)}.</span>
-    <q lang="${w.pais=='FR'?'fr':w.pais=='ES'?'es':'ca'}">${esc(w.text)}</q><span class="mut">${PAIS_AV[w.pais][1]}, emès ${quanAv(w.emes)}.</span></li>`};
+    ${[...w.textos].map(t=>`<q lang="${w.pais=='FR'?'fr':w.pais=='ES'?'es':'ca'}">${esc(t)}</q>`).join(' ')}<span class="mut">${PAIS_AV[w.pais][1]}, emès ${quanAv(w.emes)}.</span></li>`};
   const web='<a href="https://www.meteoalarm.org" target="_blank" rel="noopener">www.meteoalarm.org</a>';
   return`<div class="avisos"><h3>Avisos oficials, 50 km al voltant</h3>
     ${A.fora?`<p class="noho">Aquest lloc no és a cap zona que jo sàpiga consultar. Mira ${web}.</p>`:A.falta?`<p class="noho">${avisFresc()?'No he pogut comprovar tots els avisos':'No he pogut llegir els avisos'}: no donis per fet que no n'hi ha. Mira ${web}.</p>`:!L.length?'<p>Ara mateix no n\'hi ha cap de publicat (de groc en amunt).</p>':''}
@@ -2202,6 +2202,7 @@ async function carregaNeu(){
 }
 function pintaNeu(vis,amb){
   if(!neuTipus&&hora&&!carregant)carregaNeu();
+  if(neuTipus&&hora&&!carregant)carregaGruix();
   const i=S.d*8+S.h,pos=[];
   /* La quantitat més gran passa al davant: quan dos s'encavalquen, no s'amaga */
   const L1=neuTipus?OBS.filter(o=>o.o.neu!=null).map(o=>({p:o,cm:Math.max(0,Math.round(o.o.neu))}))
@@ -2216,14 +2217,90 @@ function pintaNeu(vis,amb){
       .on('click',()=>tria(neuTipus?{n:p.n,lat:p.lat,lon:p.lon,e:p.e}:p));
   }
   if(carregant==1)return;
-  const ll=escalaN(neuTipus?'cm · ▨ sense dades':'cm nova estim.')+avisRelleu();
+  const ll=(neuTipus?escalaSat():escalaN('cm nova estim.'))+avisRelleu();
   const res=viuN()&&PCAMP.length&&!PCAMP.some(p=>p.cm>0)?' <b>Cap neu nova prevista als cims consultats fins aleshores.</b>':'';
   $('avis').innerHTML=neuTipus
-    ?(OBS.length?'<span class="llarg">Gruix de neu a terra mesurat ara per les estacions del Meteocat (només Catalunya). El blanc l\'estenc al voltant de cada estació i a alçada semblant: entre estacions és una estimació. Ratllat: sense dades, no vol dir que no n\'hi hagi.</span>'+ll:errOBS?'No he pogut llegir les estacions del Meteocat.':'Llegint les estacions…')
+    ?`<span>Satèl·lit ${diaCurt(DIES_SAT-1)}–avui. Fosc: sense neu l'últim cop que es va veure.</span> <span class="llarg">Blanc: on el satèl·lit (NASA, detall d'uns 400 m) ha vist neu; com més blanc, més gruix segons els models, que a la primavera queden molt curts. Les xifres són mesures de les estacions del Meteocat. La neu caiguda després de la imatge pot no sortir-hi, i sota bosc pot no veure's.</span>${ll}${satMal?' <b>No arriben les imatges del satèl·lit: no sé on hi ha neu.</b>':''}${gruixMal?' <b>No arriba el gruix dels models: el blanc no indica quantitat.</b>':''}${errOBS?' <b>No he pogut llegir les estacions del Meteocat.</b>':''}`
     :viuN()?`<span class="llarg">Neu nova prevista d'avui a les 0 h fins ${nomDia(S.d)} a les ${S.h*3+3} h. Blanc: com més, més neu nova. Els models la donen als cims; per sota la reparteixo segons l'altitud i la temperatura. No compta la que ja hi havia a terra.</span>${ll}${res}${avisCims()}`
     :neuMal?'No ha arribat la previsió de neu. Es torna a provar d\'aquí a una estona.':'Carregant la neu…';
   const c=map.getCenter();
   $('windyn').href=`https://www.windy.com/?${neuTipus?'snowcover':'snowAccu'},${c.lat.toFixed(3)},${c.wrap().lng.toFixed(3)},${Math.round(map.getZoom())}`;
+}
+
+/* ---- Neu a terra: on n'hi ha ho diu el satèl·lit (NASA GIBS, VIIRS); quanta, els models ---- */
+const GIBS='https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_NOAA20_NDSI_Snow_Cover/default/',DIES_SAT=8;
+const sats=new Map(),diaSat=n=>new Date(Date.now()-n*864e5).toISOString().slice(0,10);
+let satMal=false,GRUIX=null,gruixDem=false,gruixMal=false;
+/* El PNG es llegeix a mà: el llenç del navegador perd el color dels punts transparents, i és el que separa terra vist de núvol */
+async function llegeixPNG(buf){
+  const d=new DataView(buf),u=new Uint8Array(buf),idat=[];let p=8,pal=[],tr=[],w=0,h=0;
+  while(p<u.length){
+    const n=d.getUint32(p),t=String.fromCharCode(...u.subarray(p+4,p+8)),c=u.subarray(p+8,p+8+n);
+    if(t=='IHDR'){w=d.getUint32(p+8);h=d.getUint32(p+12);if(c[8]!=8||c[9]!=3||c[12])throw new Error('png')}
+    else if(t=='PLTE')for(let i=0;i<n;i+=3)pal.push([c[i],c[i+1],c[i+2]]);
+    else if(t=='tRNS')tr=c;else if(t=='IDAT')idat.push(c);
+    p+=12+n;
+  }
+  if(w!=256||h!=256)throw new Error('png');
+  const raw=new Uint8Array(await new Response(new Blob(idat).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer());
+  const px=new Uint8Array(w*h);
+  for(let y=0,i=0;y<h;y++){
+    const f=raw[i++];
+    for(let x=0;x<w;x++,i++){
+      const n=y*w+x,a=x?px[n-1]:0,b=y?px[n-w]:0,c=x&&y?px[n-w-1]:0;let v=raw[i];
+      if(f==1)v+=a;else if(f==2)v+=b;else if(f==3)v+=(a+b)>>1;
+      else if(f==4){const q=a+b-c,qa=Math.abs(q-a),qb=Math.abs(q-b),qc=Math.abs(q-c);v+=qa<=qb&&qa<=qc?a:qb<=qc?b:c}
+      px[n]=v;
+    }
+  }
+  /* 0 no vist (núvol, nit, sense dada o dubtós), 1 terra sense neu, 2 neu */
+  const cl=pal.map(([R,G,B],k)=>(tr[k]??255)>0?(R>=240&&G<=210?2:0):(R==0&&G==255&&B==0?1:0));
+  const V=px.map(k=>cl[k]||0);
+  /* Un punt de neu gairebé sol sol ser la vora d'un núvol: queda com a dubtós i mana una imatge anterior */
+  return V.map((v,n)=>{
+    if(v!=2)return v;
+    let veins=0;const x=n%w,y=n/w|0;
+    for(let j=-1;j<2;j++)for(let i=-1;i<2;i++)if((i||j)&&x+i>=0&&x+i<w&&y+j>=0&&y+j<h&&V[n+j*w+i]==2)veins++;
+    return veins<3&&x&&y&&x<w-1&&y<h-1?0:2;
+  });
+}
+function satel(z,x,y){
+  const k=z+'/'+x+'/'+y;
+  if(!sats.has(k)){
+    if(sats.size>60)sats.delete(sats.keys().next().value);
+    sats.set(k,Promise.allSettled([...Array(DIES_SAT)].map((_,n)=>
+      fetch(`${GIBS}${diaSat(n)}/GoogleMapsCompatible_Level8/${z}/${y}/${x}.png`,{referrerPolicy:'no-referrer'}).then(q=>{if(!q.ok)throw new Error(q.status);return q.arrayBuffer()}).then(llegeixPNG)
+    )).then(R=>{
+      const ok=R.filter(q=>q.status=='fulfilled').map(q=>q.value),V=new Uint8Array(65536);
+      /* De la imatge més nova a la més antiga: mana l'última vegada que es va veure el terra */
+      /* A cada punt, la classe (1 o 2) i, a partir del bit 2, quants dies fa */
+      R.forEach((q,n)=>{if(q.status=='fulfilled')for(let i=0;i<65536;i++)if(!V[i]&&q.value[i])V[i]=q.value[i]|n<<2});
+      if(!ok.length){sats.delete(k);throw new Error('satèl·lit')}
+      return V;
+    }));
+  }
+  return sats.get(k);
+}
+/* La imatge del satèl·lit que cobreix aquesta rajola del mapa */
+function demanaSat(r){
+  if(r.sat!==undefined)return;
+  r.sat=null;
+  const c=r.c,z=Math.min(8,c.z),f=2**(c.z-z),x=Math.floor(c.x/f),y=Math.floor(c.y/f);
+  satel(z,x,y).then(V=>{r.sat={V,f,ox:c.x-x*f,oy:c.y-y*f};if(satMal){satMal=false;pinta()}if(modeCamp=='terra')pintaRajola(r)})
+    .catch(()=>{setTimeout(()=>{r.sat=undefined},6e4);if(!satMal){satMal=true;pinta()}});
+}
+async function carregaGruix(){
+  if(gruixDem||GRUIX&&Date.now()-GRUIX.t<VIGENT)return;
+  gruixDem=true;
+  try{
+    const R=await api(`${URLF}&hourly=snow_depth&latitude=${PTS.map(p=>p.lat)}&longitude=${PTS.map(p=>p.lon)}&elevation=${PTS.map(p=>p.e)}`);
+    const ara=new Date().getHours(),P=[];
+    R.forEach((x,i)=>{
+      const v=IDS.map(id=>x.hourly['snow_depth_'+id]?.[ara]).filter(a=>a!=null);
+      if(v.length)P.push({lat:PTS[i].lat,lon:PTS[i].lon,e:PTS[i].e,cm:Math.round(quant(v,.5)*100)});
+    });
+    GRUIX={t:Date.now(),P};gruixMal=!P.length;gruixDem=false;pinta();
+  }catch(e){gruixMal=true;setTimeout(()=>{gruixDem=false;pinta()},e instanceof Limit?62e3:3e5);pinta()}
 }
 
 /* ---- Camps de color: temperatura i neu, repartides segons l'altitud del terreny ---- */
@@ -2237,6 +2314,9 @@ const colorT=v=>interp(ET,v).map(Math.round);
 const colorN=cm=>{const a=interp(EN,cm)[0];return[85,96,102].map(x=>Math.round(x+(255-x)*a))};
 const tinta=([r,g,b])=>.299*r+.587*g+.114*b>140?'#101a1c':'#fff';
 const xip=(n,c)=>`<i style="background:rgb(${c});color:${tinta(c)};text-shadow:none">${n}</i>`;
+const blancSat=cm=>.5+.45*interp(EN,cm)[0];
+const escalaSat=()=>`<span class="escala" aria-label="Més blanc, més neu, estimada">${[['poca',1],['mitjana',15],['molta',100]].map(([t,v])=>{const k=[85,96,102].map(x=>Math.round(x+(255-x)*blancSat(v)));return xip(t,k)}).join('')}<em>▨ dubtós o no vist</em></span>`;
+const diaCurt=n=>{const d=diaSat(n);return +d.slice(8)+'/'+ +d.slice(5,7)};
 const escalaT=()=>`<span class="escala" aria-label="Escala de temperatura, en graus, estimada">${[-18,-12,-6,0,6,12,20,28].map(v=>xip(v<0?'−'+-v:v,colorT(v))).join('')}<em>°C estim.</em></span>`;
 const escalaN=t=>`<span class="escala" aria-label="Escala de neu en centímetres: més blanc, més neu">${[0,1,5,15,30,60].map(v=>xip(v,colorN(v))).join('')}<em>${t}</em></span>`;
 let PCAMP=[],modeCamp='',clauCamp='',relleuMal=false,ALTDE=null;
@@ -2265,7 +2345,8 @@ const kmQ=(la,lo,p)=>{const dy=(la-p.lat)*111.2,dx=(lo-p.lon)*111.2*Math.cos(la*
 function puntsCamp(){
   const i=S.d*8+S.h,P=[];
   if(S.capa=='neu'&&neuTipus){
-    for(const o of OBS)if(o.o.neu!=null)P.push({lat:o.lat,lon:o.lon,e:o.e,cm:Math.max(0,o.o.neu)});
+    for(const p of GRUIX?.P||[])P.push({...p,cota:0});
+    for(const o of OBS)if(o.o.neu!=null)P.push({lat:o.lat,lon:o.lon,e:o.e,cm:Math.max(0,o.o.neu),cota:0});
     return P;
   }
   if(!ALTDE)ALTDE=new Map(TOTS.map(p=>[clauC(p),p.e]));
@@ -2300,26 +2381,31 @@ function pintaRajola(r){
   const g=r.cv.getContext('2d'),D=g.createImageData(NC,NC),M=9,K=M-1,A=r.A,c=r.c,G=[];
   for(let j=0;j<M;j++)for(let i=0;i<M;i++){
     const q=map.unproject([(c.x+i/K)*256,(c.y+j/K)*256],c.z),o={lat:q.lat,lon:((q.lng+540)%360)-180};
-    G.push(modeCamp=='terra'?o:{...node(o.lat,o.lon),...o});
+    G.push({...node(o.lat,o.lon),...o});
   }
-  /* A «terra», només les estacions a prop d'aquesta rajola */
-  let E=[];
-  if(modeCamp=='terra'){const m=G[40],radi=Math.sqrt(kmQ(G[0].lat,G[0].lon,m))+40;E=PCAMP.filter(p=>kmQ(m.lat,m.lon,p)<radi*radi)}
+  if(modeCamp=='terra')demanaSat(r);
+  /* Les estacions que ara mesuren neu */
+  const E=modeCamp=='terra'?OBS.filter(o=>o.o.neu>=5):[];
+  const sat=modeCamp=='terra'?r.sat:null;
   for(let y=0;y<NC;y++)for(let x=0;x<NC;x++){
     const gx=(x+.5)/NC*K,gy=(y+.5)/NC*K,i=Math.min(K-1,gx|0),j=Math.min(K-1,gy|0),fx=gx-i,fy=gy-j,n=y*NC+x,z=A[n],o=n*4;
     const Q=[G[j*M+i],G[j*M+i+1],G[(j+1)*M+i],G[(j+1)*M+i+1]],W=[(1-fx)*(1-fy),fx*(1-fy),(1-fx)*fy,fx*fy];
     if(z<=.5)continue; /* mar */
     let f=0,rgb=null,a=0;
     if(modeCamp=='terra'){
-      let lat=0,lon=0;for(let k=0;k<4;k++){lat+=Q[k].lat*W[k];lon+=Q[k].lon*W[k]}
-      let s=0,w=0,m=1e9;
-      for(const p of E){
-        const d2=kmQ(lat,lon,p);if(d2>1225||Math.abs(z-p.e)>600&&!(z>p.e&&p.cm>0))continue;
-        const h=(z-p.e)*.03,k=(d2+h*h+9)**-1.5;
-        s+=k*p.cm*(z>=p.e?1:Math.max(0,(z-p.e+400)/400));w+=k;if(d2<m)m=d2;
+      const u=sat?sat.V[Math.floor((sat.oy+(y+.5)/NC)*256/sat.f)*256+Math.floor((sat.ox+(x+.5)/NC)*256/sat.f)]:0;
+      let v=u&3,gruix=0,estacio=false;
+      if(v){
+        let cm=0,e=0,w=0,qw=0,la=0,lo=0;
+        for(let k=0;k<4;k++){const q=Q[k];la+=q.lat*W[k];lo+=q.lon*W[k];if(!q.f)continue;w+=W[k];cm+=q.cm*W[k];if(q.q){e+=q.e*W[k];qw+=W[k]}}
+        gruix=qw?cm/w*Math.max(.15,Math.min(1,(z-(e/qw-1200))/1200)):0;
+        estacio=E.some(p=>Math.abs(z-p.e)<300&&kmQ(la,lo,p)<625);
+        /* Dubtós: neu a baixa altura que cap estació confirma, o terra vist fa dies on ara n'hi podria haver */
+        if(v==2&&z<900&&!estacio)v=0;
+        else if(v==1&&(estacio||u>>2>=2&&z>=900&&gruix>=10))v=0;
       }
-      f=w?Math.max(0,Math.min(1,(35-Math.sqrt(m))/15)):0;
-      if(f>.05){a=interp(EN,s/w)[0]*f;rgb=[255,255,255]}
+      if(v==2){rgb=[255,255,255];a=blancSat(gruix)}
+      else if(!v&&(x+y)%12<2){rgb=[190,200,205];a=.45}
     }else{
       let t0=0,cm=0,cota=0,e=0,qw=0;
       for(let k=0;k<4;k++){const q=Q[k];if(!q.f)continue;const w=W[k]*q.f;f+=w;t0+=q.t0*w;cm+=q.cm*w;if(q.q){qw+=w;cota+=q.cota*w;e+=q.e*w}}
@@ -2333,7 +2419,7 @@ function pintaRajola(r){
       }
     }
     /* Ratllat: sense dades. No és el mateix que «sense neu» */
-    if(modeCamp!='temp'&&f<=.05){if((x+y)%12<2){rgb=[190,200,205];a=.45}}
+    if(modeCamp=='neu'&&f<=.05){if((x+y)%12<2){rgb=[190,200,205];a=.45}}
     if(rgb&&a>0){D.data[o]=rgb[0];D.data[o+1]=rgb[1];D.data[o+2]=rgb[2];D.data[o+3]=a*255}
   }
   g.putImageData(D,0,0);
@@ -2430,9 +2516,12 @@ map.on('click',e=>$('zona').classList.contains('obert')?tancaMenu():tria({n:'Pun
 /* ---- Dades ---- */
 const URLF='https://api.open-meteo.com/v1/forecast?forecast_days=7&timezone=Europe%2FMadrid&models='+IDS.join();
 class Limit extends Error{}
+/* El servei té un límit per minut i un altre per dia, i cal dir quin és */
+let diari=false;
+const ESGOTAT="S'ha esgotat el límit diari de consultes d'aquesta connexió. Torna-hi demà o prova amb les dades mòbils.";
 async function api(u){
   const r=await fetch(u);
-  if(r.status==429)throw new Limit();
+  if(r.status==429){try{diari=/daily/i.test((await r.json()).reason)}catch{diari=false}throw new Limit()}
   if(!r.ok)throw new Error('HTTP '+r.status);
   return r.json();
 }
@@ -2441,7 +2530,10 @@ const VIGENT=72e5,fresc=p=>DATA[p.n]&&Date.now()-(QUAN[p.n]||0)<VIGENT;
 async function carrega(){
   if(carregant)return;
   const c=store.get('tm-dades3');
-  if(c&&c.day==DAY0){DATA=c.pts;QUAN=c.quan}
+  if(c&&c.day){
+    const n=diesDe(c.day),tots=Object.entries(c.pts).filter(([k])=>Date.now()-c.quan[k]<MAXVELL);
+    DATA=Object.fromEntries(tots.map(([k,B])=>[k,corre(B,n,8)]));QUAN={...c.quan};
+  }
   const edat=()=>{const q=PTS.map(p=>QUAN[p.n]).filter(Boolean);hora=q.length?Math.min(...q):null};
   edat();
   /* Només es demana el que falta o té més de 2 hores, i cada bloc es desa quan arriba */
@@ -2458,9 +2550,22 @@ async function carrega(){
   const lim=mal.some(e=>e instanceof Limit),falten=PTS.filter(p=>!fresc(p)),vell=falten.filter(p=>DATA[p.n]).map(p=>QUAN[p.n]);
   tot();carregant=lim?2:0;
   $('alerta').hidden=false;$('alerta').innerHTML=(vell.length?`<b>En ${vell.length} cims veus dades de fa ${Math.max(2,Math.round((Date.now()-Math.min(...vell))/36e5))} h: no les facis servir per decidir.</b> `:'')
-    +(lim?`Falten ${falten.length} cims: s'ha arribat al límit de consultes per minut. Els torno a demanar d'aquí a un minut.`:`No arriba la previsió de ${falten.length} cims. Comprova la connexió. <button class="b" id="torna">Torna-ho a provar</button>`);
+    +(lim?diari?`Falten ${falten.length} cims. ${ESGOTAT}`:`Falten ${falten.length} cims: s'ha arribat al límit de consultes per minut. Els torno a demanar d'aquí a un minut.`:`No arriba la previsió de ${falten.length} cims. Comprova la connexió. <button class="b" id="torna">Torna-ho a provar</button>`);
   if(lim)setTimeout(()=>{carregant=0;carrega()},62e3);else $('torna').onclick=carrega;
 }
+/* L'última previsió rebuda es guarda al dispositiu, per si el servei falla. Com a molt de fa 2 dies */
+const MAXVELL=48*36e5,diesDe=d=>Math.round((avui-new Date(d+'T00:00'))/864e5);
+const corre=(a,n,pas)=>n?[...a.slice(n*pas),...Array(Math.min(n*pas,a.length)).fill(null)]:a;
+function recupera(k){
+  const c=store.get('tm-det')?.[k];if(!c||Date.now()-c.t>MAXVELL)return null;
+  const n=diesDe(c.day),h=Object.fromEntries(Object.entries(c.h).map(([v,a])=>[v,v=='time'?a:corre(a,n,24)]));
+  return{t:c.t,h,B:agrega(h,c.e),e:c.e};
+}
+function desa(k,d){
+  const o=store.get('tm-det')||{};o[k]={t:d.t,day:DAY0,e:d.e,h:d.h};
+  store.set('tm-det',Object.fromEntries(Object.entries(o).sort((a,b)=>b[1].t-a[1].t).slice(0,6)));
+}
+const horesDe=t=>Math.max(1,Math.round((Date.now()-t)/36e5));
 const DET={};let vol=0;
 async function tria(p){
   aturar();S.sel=p;S.det=null;const jo=++vol;
@@ -2475,13 +2580,15 @@ async function tria(p){
   try{
     if(!DET[k]||Date.now()-DET[k].t>72e5){
       const r=await api(`${URLF}&hourly=temperature_2m,precipitation,weather_code,cloud_cover,wind_speed_10m,wind_gusts_10m,wind_direction_10m,freezing_level_height,snowfall&latitude=${p.lat}&longitude=${p.lon}${p.e?'&elevation='+p.e:''}`);
-      const e=Math.round(p.e||r.elevation);DET[k]={t:Date.now(),h:r.hourly,B:agrega(r.hourly,e),e};
+      const e=Math.round(p.e||r.elevation);DET[k]={t:Date.now(),h:r.hourly,B:agrega(r.hourly,e),e};desa(k,DET[k]);
     }
     if(jo!=vol)return;
     S.det=DET[k];p.e=p.e||S.det.e;tot();
   }catch(e){
     if(jo!=vol)return;
-    $('detall').innerHTML=`<div class="cap"><h2>${esc(p.n)}</h2><button class="b2" data-a="tanca">Tanca</button></div><p>${e instanceof Limit?"S'ha arribat al límit de consultes per minut. Espera un minut i torna-ho a provar.":'No arriba la previsió. Comprova la connexió i torna-ho a provar.'}</p><button class="b" data-a="reintenta">Torna-ho a provar</button>`;
+    const d=recupera(k);
+    if(d){S.det={...d,vell:e instanceof Limit?diari?ESGOTAT:"S'ha arribat al límit de consultes per minut.":'No arriba la previsió nova.'};p.e=p.e||d.e;return tot()}
+    $('detall').innerHTML=`<div class="cap"><h2>${esc(p.n)}</h2><button class="b2" data-a="tanca">Tanca</button></div><p>${e instanceof Limit?diari?ESGOTAT:"S'ha arribat al límit de consultes per minut. Espera un minut i torna-ho a provar.":'No arriba la previsió. Comprova la connexió i torna-ho a provar.'}</p><button class="b" data-a="reintenta">Torna-ho a provar</button>`;
   }
 }
 
@@ -2526,7 +2633,7 @@ async function baixaCims(F){
   }
   pinta();if(!S.sel)llista();
 }
-const avisCims=()=>map.getZoom()<ZCIM||!cimMal?'':cimMal=='limit'?' <b>Massa consultes seguides: els altres cims arriben d\'aquí a un minut.</b>':' <b>Els altres cims no han arribat; ho torno a provar.</b>';
+const avisCims=()=>map.getZoom()<ZCIM||!cimMal?'':cimMal=='limit'?diari?` <b>${ESGOTAT}</b>`:' <b>Massa consultes seguides: els altres cims arriben d\'aquí a un minut.</b>':' <b>Els altres cims no han arribat; ho torno a provar.</b>';
 /* A prop, el nom del cim a sota de l'etiqueta */
 const ambNom=(html,p)=>p.k=='s'&&map.getZoom()>=11?html.replace(/<\/div>$/,`<em class="nom">${esc(p.n)}</em></div>`):html;
 
@@ -2614,7 +2721,7 @@ function pinta50(){
     L.marker([x.q.lat,x.q.lon],{icon:L.divIcon({className:'',html,iconSize:[0,0]}),alt:x.q.n,riseOnHover:true,zIndexOffset:sel?1000:0}).addTo(capa)
       .bindTooltip(`${esc(x.q.n)}, ${x.q.e} m<br>${EST[x.r.q]}`,{direction:'top',offset:[0,-28]}).on('click',()=>{if(!sel)tria(x.q)});
   }
-  if(carregant!=1)$('avis').innerHTML=avis50(R);
+  if(carregant!=1)$('avis').innerHTML=(S.det?.vell?`<b>Dades de fa ${horesDe(S.det.t)} h: no les facis servir per decidir.</b> `:'')+avis50(R);
   const v=$('v50');if(v)v.innerHTML=panel50(R);
 }
 
@@ -2640,6 +2747,7 @@ function detall(){
   <div><div class="cap"><h2>${esc(p.n)}</h2><button class="b2" data-a="tanca">Tanca</button></div>
   <p class="mut">${e.toLocaleString('ca')} m. Surt el sol a les ${hhmm(a)} i es pon a les ${hhmm(z)}${p.lon<-13?' (hora peninsular)':''}.${c0.length?` Isoterma 0 °C: ${(Math.round(quant(c0,.5)/50)*50).toLocaleString('ca')} m.`:''}</p>
   <button class="b2" data-a="fav" style="margin-top:10px">${fav?'Treu dels meus llocs':'Desa als meus llocs'}</button></div>
+  ${S.det.vell?`<p class="noho"><b>Dades de fa ${horesDe(S.det.t)} h: poden haver canviat, no les facis servir per decidir.</b> ${S.det.vell}</p>`:''}
   <div id="v50">${panel50(resum50())}</div>
   ${r?`<div class="veredicte e${r.q}"><strong>${VER[r.q]} ${nomDia(S.d)}, de 9 a 18 h</strong><ul>${(r.m.length?r.m:['Sense pluja, vent fort ni fred intens de 9 a 18 h.']).map(x=>`<li>${x}</li>`).join('')}<li>${acord(S.d)}</li>${S.d>=3?`<li>Falten ${S.d} dies i el vent encara pot canviar: torna-ho a mirar la vigília.</li>`:''}${e>2600?'<li>A dalt hi pot bufar més del previst: no hi ha estacions que ho comprovin a tanta altitud.</li>':''}</ul></div>`:'<p>El dia ja s\'ha acabat. Tria demà per veure\'n la valoració.</p>'}
   ${es?`<div><h3>Mesurat ara a prop</h3><p>${esc(es.o.n)}, a ${es.o.e} m${es.k<1?'':` i a ${Math.round(es.k)} km d'aquí`}: <b>${gr(es.o.o.T)}</b>${es.o.o.g!=null?`, ràfegues de <b>${es.o.o.g} km/h</b> les últimes 2 hores`:''}${es.o.o.neu>0?`, <b>${Math.round(es.o.o.neu)} cm</b> de neu a terra`:''}. <span class="mut">Meteocat, ${hhmm(es.o.o.t.getHours()+es.o.o.t.getMinutes()/60)} h.</span></p></div>`:''}
