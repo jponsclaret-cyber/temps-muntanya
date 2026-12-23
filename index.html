@@ -194,6 +194,8 @@ details ul{margin:0;padding-left:18px}
 #menu{display:none}
 #jo{position:absolute;z-index:501;right:8px;bottom:36px;width:46px;height:46px;display:grid;place-items:center;border-radius:50%;background:var(--bg);color:var(--ink);box-shadow:0 1px 6px #0006}
 #jo svg{width:24px;height:24px}
+.dib{width:30px;height:30px;transform:translate(-50%,-50%);opacity:.92;filter:drop-shadow(0 1px 2px #0007)}
+.dib svg{width:100%;height:100%}
 #jo[aria-busy=true]{opacity:.5}
 /* Telèfon: el mapa primer. Els botons viuen darrere d'un de sol */
 @media(max-width:600px),(pointer:coarse) and (max-height:500px){
@@ -202,7 +204,7 @@ details ul{margin:0;padding-left:18px}
   #zona:not(.obert) :is(#capes,#zones,#vc,#nc){display:none!important}
   #zona.obert #avis{display:none}
   #zones{bottom:74px;left:8px}#vc,#nc{bottom:124px;left:8px}
-  #dalt{top:8px;left:8px;right:8px;gap:6px}
+  #dalt{top:26px;left:8px;right:8px;gap:6px} /* sota el difuminat que Safari posa a dalt */
   #avis{font-size:12px;padding:4px 8px}
   #avis .llarg,#avis:has(>.llarg:only-child){display:none}
   #avis .escala{margin-top:0;width:250px}
@@ -2175,6 +2177,7 @@ function peu(){
   const q=`${nomDia(S.d)} de ${S.h*3} a ${S.h*3+3} h`;
   const vent=S.capa!='tot'&&S.capa!='vent'?'':hiHaVent()?(niv==3?' Color: la ràfega als cims (entre cims, estimada).':` Color i línies: vent mitjà ${NIV[niv][1]} (les ràfegues són més fortes).`):ventMal&&niv!=3?' El vent en moviment no ha arribat.':'';
   if(S.capa=='temp')return`<span class="llarg">Temperatura, ${q}. Color: estimada a l'altitud del terreny a partir de la que donen els models als cims (amb inversió o boira, les valls poden ser més fredes). Sense color: mar o sense dades.</span>${escalaT()}${avisRelleu()}`;
+  if(S.capa=='cel')return`<span class="llarg">Sol i núvols, ${q}. Estimat a partir dels models als cims. No diu a quina altura són els núvols: un cim pot quedar per sobre d'un mar de núvols.</span>${escalaCel()}${avisRelleu()}`;
   if(S.capa!='tot')return`<span class="llarg">${CAPES[S.capa]}, ${q}. ${PEU[S.capa]}.${vent}</span>${hiHaVent()?escala():''}`;
   const col=S.d==0&&new Date().getHours()>=18?' El dia ja s\'ha acabat: sense veredicte.':` Color del dia: ${(S.d>=3?[3,1,2]:[0,1,2]).map(i=>`<span class="est e${i}">${EST[i].toLowerCase()}</span>`).join(' ')}.`;
   return`<span class="llarg">${q[0].toUpperCase()+q.slice(1)}. Número: ràfega prudent (km/h).${vent}${col}</span>${hiHaVent()?escala():''}${AVIS.provat&&(!avisFresc()||Object.keys(AVIS.ok).length<3)?' <b>Avisos oficials: no els puc comprovar.</b>':''}`;
@@ -2323,6 +2326,21 @@ const escalaSat=()=>`<span class="escala" aria-label="Més blanc, més neu, esti
 const diaCurt=n=>{const d=diaSat(n);return +d.slice(8)+'/'+ +d.slice(5,7)};
 const escalaT=()=>`<span class="escala" aria-label="Escala de temperatura, en graus, estimada">${[-18,-12,-6,0,6,12,20,28].map(v=>xip(v<0?'−'+-v:v,colorT(v))).join('')}<em>°C estim.</em></span>`;
 const escalaN=t=>`<span class="escala" aria-label="Escala de neu en centímetres: més blanc, més neu">${[0,1,5,15,30,60].map(v=>xip(v,colorN(v))).join('')}<em>${t}</em></span>`;
+/* Cel: groc on fa sol, gris on hi ha núvols (de 0 a 100 % de cel tapat) */
+let nitCamp=false;
+const colorCel=(n,nit)=>n<=45?[...(nit?[60,80,160]:[255,196,0]),.5-.3*n/45]:[96,112,130,.2+.55*Math.min(1,(n-45)/55)];
+const escalaCel=()=>`<span class="escala" aria-label="Color del cel">${[[nitCamp?'serè':'sol',5],['mig',45],['núvols',70],['tapat',100]].map(([t,v])=>{const k=colorCel(v,nitCamp);return xip(t,k.slice(0,3).map(x=>Math.round(255+(x-255)*k[3])))}).join('')}</span>`;
+/* Dibuixos de sol i núvol repartits pel mapa, on no hi ha cap etiqueta */
+function dibuixaCel(pos){
+  if(!PCAMP.length)return;
+  const m=map.getSize(),pas=m.x<600?62:90;
+  for(let y=pas*.9,f=0;y<m.y-20;y+=pas,f++)for(let x=pas*(f%2?.95:.45);x<m.x-20;x+=pas){
+    if(pos.some(r=>Math.abs(r.x-x)<48&&Math.abs(r.y-y)<40))continue;
+    const l=map.containerPointToLatLng([x,y]),o=node(l.lat,l.wrap().lng);if(o.f<.5)continue;
+    const k=tipus({c:o.t0,v:0,n:1,mm:0},esNit({lat:l.lat,lon:l.wrap().lng},S.d,S.h));
+    L.marker(l,{interactive:false,keyboard:false,zIndexOffset:-1000,icon:L.divIcon({className:'',html:`<div class="dib">${ic(k)}</div>`,iconSize:[0,0]})}).addTo(capa);
+  }
+}
 let PCAMP=[],modeCamp='',clauCamp='',relleuMal=false,ALTDE=null;
 const relleu=new Map(),rajoles=new Map();
 function altura(c){
@@ -2360,6 +2378,7 @@ function puntsCamp(){
   for(const p of F){
     if(p.e==null)continue;
     if(S.capa=='temp'){const b=p.B&&p.B[i];if(b&&b.T!=null)P.push({lat:p.lat,lon:p.lon,e:p.e,t0:b.T+LR*p.e});continue}
+    if(S.capa=='cel'){const b=p.B&&p.B[i];if(b&&b.c!=null)P.push({lat:p.lat,lon:p.lon,e:p.e,t0:b.c});continue}
     const n=p.N&&p.N[i];if(!n)continue;
     /* Fins on baixa la neu: on la temperatura, mentre neva, passaria d'1 °C */
     let s=0,w=0,abans=0;
@@ -2375,7 +2394,7 @@ function node(lat,lon){
   for(const p of PCAMP){
     const d2=kmQ(lat,lon,p);if(d2>6400)continue;
     const w=(d2+25)**-1.5;W+=w;if(d2<m)m=d2;
-    if(modeCamp=='temp')t0+=p.t0*w;
+    if(modeCamp=='temp'||modeCamp=='cel')t0+=p.t0*w;
     else{cm+=p.cm*w;if(p.cm>0){const k=w*p.cm;Wn+=k;cota+=p.cota*k;e+=p.e*k}}
   }
   if(!W)return{f:0};
@@ -2415,6 +2434,7 @@ function pintaRajola(r){
       for(let k=0;k<4;k++){const q=Q[k];if(!q.f)continue;const w=W[k]*q.f;f+=w;t0+=q.t0*w;cm+=q.cm*w;if(q.q){qw+=w;cota+=q.cota*w;e+=q.e*w}}
       if(f>.02){
         if(modeCamp=='temp'){rgb=colorT(t0/f-LR*z);a=.66*Math.min(1,f)}
+        else if(modeCamp=='cel'){const n=t0/f,k=colorCel(n,nitCamp);rgb=k;a=k[3]*Math.min(1,f)}
         else{
           let v=0;
           if(qw){cota/=qw;e/=qw;const peu=Math.max(cota,e-1600);v=cm/f*Math.max(0,Math.min(1,(z-peu)/500))*(.6+.4*Math.max(0,Math.min(1,(z-peu)/Math.max(300,e-peu))))}
@@ -2436,8 +2456,8 @@ const Camp=L.GridLayer.extend({createTile(c,done){
 }});
 let camp=null;
 function campMapa(){
-  modeCamp=S.capa=='temp'?'temp':S.capa=='neu'?(neuTipus?'terra':'neu'):'';
-  $('mapa').classList.toggle('ambtemp',S.capa=='temp');$('mapa').classList.toggle('ambneu',S.capa=='neu');
+  modeCamp=S.capa=='temp'?'temp':S.capa=='cel'?'cel':S.capa=='neu'?(neuTipus?'terra':'neu'):'';
+  $('mapa').classList.toggle('ambtemp',S.capa=='temp'||S.capa=='cel');$('mapa').classList.toggle('ambneu',S.capa=='neu');
   if(!modeCamp){if(camp&&map.hasLayer(camp)){map.removeLayer(camp);rajoles.clear()}clauCamp='';return}
   if(!camp){
     map.createPane('camp').style.zIndex=250;map.getPane('camp').style.pointerEvents='none';
@@ -2445,7 +2465,8 @@ function campMapa(){
     camp.on('tileunload',e=>rajoles.delete(e.tile));
   }
   PCAMP=puntsCamp();
-  const k=modeCamp+JSON.stringify(PCAMP.map(p=>[p.lat,p.lon,p.t0??p.cm,p.cota].map(v=>v==null?0:Math.round(v*10))));
+  nitCamp=esNit({lat:map.getCenter().lat,lon:map.getCenter().lng},S.d,S.h);
+  const k=modeCamp+nitCamp+JSON.stringify(PCAMP.map(p=>[p.lat,p.lon,p.t0??p.cm,p.cota].map(v=>v==null?0:Math.round(v*10))));
   if(k!=clauCamp){clauCamp=k;for(const r of rajoles.values())pintaRajola(r)}
   if(!map.hasLayer(camp)){relleuMal=false;camp.addTo(map)}
 }
@@ -2505,6 +2526,7 @@ function pinta(){
     m.bindTooltip(tip,{direction:'top',offset:[0,S.capa=='tot'?-24:-14]});
     m.on('click',()=>tria(p));
   }
+  if(S.capa=='cel')dibuixaCel(pos);
   if(carregant!=1)$('avis').innerHTML=peu()+avisCims();
 }
 function pintaAllaus(){
