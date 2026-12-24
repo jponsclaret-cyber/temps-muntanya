@@ -2359,13 +2359,18 @@ let nitCamp=false;
 const colorCel=(n,nit)=>n<=45?[...(nit?[60,80,160]:[255,196,0]),.5-.3*n/45]:[96,112,130,.2+.55*Math.min(1,(n-45)/55)];
 const escalaCel=()=>`<span class="escala" aria-label="Color del cel">${[[nitCamp?'serè':'sol',5],['mig',45],['núvols',70],['tapat',100]].map(([t,v])=>{const k=colorCel(v,nitCamp);return xip(t,k.slice(0,3).map(x=>Math.round(255+(x-255)*k[3])))}).join('')}</span>`;
 /* Dibuixos de sol i núvol repartits pel mapa, on no hi ha cap etiqueta */
+/* Sobre el mar no hi van sols ni núvols: el que interessa és la muntanya */
+function fora(m){
+  const z=Math.min(12,Math.round(map.getZoom())),p=map.project(m.getLatLng().wrap(),z).divideBy(256),c={z,x:Math.floor(p.x),y:Math.floor(p.y)};
+  altura(c).then(A=>{if(A[Math.floor((p.y-c.y)*NC)*NC+Math.floor((p.x-c.x)*NC)]<=.5)capa.removeLayer(m)}).catch(()=>{});
+}
 function dibuixaTemps(pos,F){
   const m=map.getSize(),pas=m.x<600?62:90,i=S.d*8+S.h;
   for(let y=pas*1.3,f=0;y<m.y-20;y+=pas,f++)for(let x=pas*(f%2?.95:.45);x<m.x-20;x+=pas){
     if(pos.some(r=>Math.abs(r.x-x)<66&&Math.abs(r.y-y)<40))continue;
     const l=map.containerPointToLatLng([x,y]),lo=l.wrap().lng;let q=null,m2=1600;
     for(const p of F){const d2=kmQ(l.lat,lo,p);if(d2<m2&&p.B[i]){m2=d2;q=p}}
-    if(q)L.marker(l,{interactive:false,keyboard:false,zIndexOffset:-1000,icon:L.divIcon({className:'',html:`<div class="dib">${ic(tipus(q.B[i],esNit({lat:l.lat,lon:lo},S.d,S.h)))}</div>`,iconSize:[0,0]})}).addTo(capa);
+    if(q)fora(L.marker(l,{interactive:false,keyboard:false,zIndexOffset:-1000,icon:L.divIcon({className:'',html:`<div class="dib">${ic(tipus(q.B[i],esNit({lat:l.lat,lon:lo},S.d,S.h)))}</div>`,iconSize:[0,0]})}).addTo(capa));
   }
 }
 /* ---- Els 7 dies de la zona que es veu al mapa ---- */
@@ -2410,7 +2415,7 @@ function dibuixaCel(pos){
     if(pos.some(r=>Math.abs(r.x-x)<48&&Math.abs(r.y-y)<40))continue;
     const l=map.containerPointToLatLng([x,y]),o=node(l.lat,l.wrap().lng);if(o.f<.5)continue;
     const k=tipus({c:o.t0,v:0,n:1,mm:0},esNit({lat:l.lat,lon:l.wrap().lng},S.d,S.h));
-    L.marker(l,{interactive:false,keyboard:false,zIndexOffset:-1000,icon:L.divIcon({className:'',html:`<div class="dib">${ic(k)}</div>`,iconSize:[0,0]})}).addTo(capa);
+    fora(L.marker(l,{interactive:false,keyboard:false,zIndexOffset:-1000,icon:L.divIcon({className:'',html:`<div class="dib">${ic(k)}</div>`,iconSize:[0,0]})}).addTo(capa));
   }
 }
 let PCAMP=[],modeCamp='',clauCamp='',relleuMal=false,ALTDE=null;
