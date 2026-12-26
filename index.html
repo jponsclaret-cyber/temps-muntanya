@@ -111,6 +111,8 @@ a{color:inherit;text-underline-offset:3px}
 
 /* «Tot»: fons fosc perquè es vegin la neu i els dibuixos */
 #mapa.ambtot .leaflet-tile-pane{filter:grayscale(.75) contrast(1.05) brightness(.62)}
+/* De prop el color afluixa i el fons s'aclareix: s'han de poder llegir els pobles */
+#mapa.ambtot.aprop .leaflet-tile-pane{filter:grayscale(.4) contrast(1.05) brightness(.92)}
 .pin.mos{background:#fff;color:#182629;padding:0 4px;gap:2px}
 .pin.mos svg{width:19px;height:19px;margin:-2px -1px -2px -2px}
 .pin.mos.adv{box-shadow:0 0 0 2px #d6202b,0 1px 3px #0006}
@@ -2185,7 +2187,7 @@ const paraVent=()=>{cancelAnimationFrame(raf);raf=0};
 const hiHaVent=()=>(S.capa=='tot'||S.capa=='vent')&&LAT.some(Boolean);
 function ventMapa(){
   const act=S.capa=='tot'||S.capa=='vent';
-  $('vc').hidden=S.capa!='vent';$('mapa').classList.toggle('ambvent',act);pane.style.display=act?'':'none';
+  $('vc').hidden=S.capa!='vent';$('mapa').classList.toggle('ambvent',act);$('mapa').classList.toggle('aprop',map.getZoom()>=10);pane.style.display=act?'':'none';
   if(!act)return paraVent();
   /* Primer la previsió dels llocs; la quadrícula, després */
   if(nivA()!=3&&hora&&!carregant){carregaVent('f');if(map.getZoom()<7)carregaVent('c')}
@@ -2197,7 +2199,7 @@ function ventMapa(){
   for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const q=map.containerPointToLatLng([i*PAS,j*PAS]);LAT.push(nivA()==3?ratxaA(q.lat,q.lng):ventA(q.lat,q.lng,b))}
   /* Color de fons suavitzat: una imatge petita ampliada */
   const im=document.createElement('canvas');im.width=NX;im.height=NY;
-  const g=im.getContext('2d'),D=g.createImageData(NX,NY),k=1;
+  const g=im.getContext('2d'),D=g.createImageData(NX,NY),k=Math.max(.45,Math.min(1,1-(map.getZoom()-8)*.2));
   LAT.forEach((v,n)=>{if(!v)return;const [r,v2,b2,a]=colorVent(v[2]);D.data.set([r,v2,b2,255*k*a*(v[3]??1)],n*4)});g.putImageData(D,0,0);
   const f=CF.getContext('2d');f.clearRect(0,0,LW,LH);f.imageSmoothingEnabled=true;f.drawImage(im,-PAS/2,-PAS/2,NX*PAS,NY*PAS);
   const vs=LAT.filter(Boolean),mig=vs.length?mitj(vs.map(v=>v[2])):0,quants=Math.min(900,LW*LH/750)*(.18+.82*Math.min(1,mig/(nivA()==3?80:50)))|0;
