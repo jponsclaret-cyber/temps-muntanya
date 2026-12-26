@@ -17,7 +17,7 @@
 @media(prefers-color-scheme:dark){:root{--bg:#131b1e;--soft:#1f2b2f;--ink:#e9f0ef;--mute:#a3b4b8;--line:#35454a;--ok:#63c987;--mid:#f0b73f;--bad:#ff8a87;--okb:#17382a;--midb:#41330f;--badb:#4a1d20}}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,system-ui,sans-serif;display:grid;grid-template-columns:minmax(0,1fr) 430px;font-variant-numeric:tabular-nums}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,system-ui,sans-serif;display:grid;grid-template-columns:minmax(0,1fr) 320px;font-variant-numeric:tabular-nums}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer;background:none;border:0;padding:0}
 :focus-visible{outline:3px solid #1c7ed6;outline-offset:2px}
@@ -205,6 +205,14 @@ summary{cursor:pointer;font-weight:600;min-height:32px}
 details p,details li{font-size:15px;margin-top:8px}
 details ul{margin:0;padding-left:18px}
 
+/* A l'iPad i a l'ordinador la columna de la dreta és estreta: la llista va atapeïda i el mapa hi guanya */
+@media(min-width:901px){
+  #inici h2{font-size:20px}
+  .llista button{grid-template-columns:20px minmax(0,1fr) auto;gap:8px;padding:5px 2px;min-height:44px;font-size:13px;line-height:1.3}
+  .llista svg{width:20px;height:20px}
+  .llista b{font-size:15px}
+  .llista .est{font-size:12px;padding:2px 5px}
+}
 @media(max-width:900px){
   html,body{height:auto}
   body{display:block}
@@ -258,7 +266,7 @@ details ul{margin:0;padding-left:18px}
 <div id="tauler">
   <header>
     <h1>Temps a muntanya</h1>
-    <form id="cerca"><input id="q" type="search" placeholder="Busca un cim o un coll…" aria-label="Busca un cim o un coll" autocomplete="off"><button class="b">Busca</button></form>
+    <form id="cerca"><input id="q" type="search" placeholder="Cim o coll…" aria-label="Busca un cim o un coll" autocomplete="off"><button class="b">Busca</button></form>
     <div id="res"></div>
     <div id="fav"></div>
   </header>
