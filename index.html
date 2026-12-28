@@ -2108,7 +2108,8 @@ const QUAD={f:{o:-3,s:39.8,p:.6,c:14,r:9},c:{o:-10.5,s:35,p:1.5,c:12,r:8}};
 const NIV=[['10m','arran de terra'],['850hPa','a uns 1.500 m'],['700hPa','a uns 3.000 m']];
 const VG={},demanant={},PAS=24,quiet=matchMedia('(prefers-reduced-motion:reduce)'),fosc=matchMedia('(prefers-color-scheme:dark)');
 const nivA=()=>S.capa=='tot'?3:niv;
-let niv=[1,2,3].includes(store.get('tm-niv2'))?store.get('tm-niv2'):3,anima=!quiet.matches,ventMal=false;
+/* Sempre s'obre a «Cims», igual que «Tot»: un nivell d'altura recordat feia que els dos mapes es contradiguessin */
+let niv=3,anima=!quiet.matches,ventMal=false;
 const viu=k=>VG[k]&&VG[k].day==DAY0&&Date.now()-VG[k].t<VIGENT;
 async function carregaVent(k){
   if(demanant[k]||viu(k))return;
@@ -2215,10 +2216,10 @@ function ventMapa(){
 }
 function peu(){
   const q=`${nomDia(S.d)} de ${S.h*3} a ${S.h*3+3} h`;
-  const vent=S.capa!='vent'?'':hiHaVent()?(niv==3?' Color: la ràfega als cims (entre cims, estimada).':` Color i línies: vent mitjà ${NIV[niv][1]} (les ràfegues són més fortes).`):ventMal&&niv!=3?' El vent en moviment no ha arribat.':'';
+  const vent=S.capa!='vent'?'':hiHaVent()?(niv==3?' Color: la ràfega als cims (entre cims, estimada).':''):ventMal&&niv!=3?' El vent en moviment no ha arribat.':'';
   if(S.capa=='temp')return`<span class="llarg">Temperatura, ${q}. Color: estimada a l'altitud del terreny a partir de la que donen els models als cims (amb inversió o boira, les valls poden ser més fredes). Sense color: mar o sense dades.</span>${escalaT()}${avisRelleu()}`;
   if(S.capa=='cel')return`<span class="llarg">Sol i núvols, ${q}. Estimat a partir dels models als cims. No diu a quina altura són els núvols: un cim pot quedar per sobre d'un mar de núvols.</span>${escalaCel()}${avisRelleu()}`;
-  if(S.capa!='tot')return`<span class="llarg">${CAPES[S.capa]}, ${q}. ${PEU[S.capa]}.${vent}</span>${hiHaVent()?escala():''}`;
+  if(S.capa!='tot')return`<span class="llarg">${CAPES[S.capa]}, ${q}. ${PEU[S.capa]}.${vent}</span>${S.capa=='vent'&&niv!=3&&hiHaVent()?`<b>Color i línies: vent mitjà ${NIV[niv][1]}, no la ràfega dels cims.</b>`:''}${hiHaVent()?escala():''}`;
   return`<span class="lm"><span><i style="background:#fff;box-shadow:0 0 0 1px #5e6f74"></i>neu a terra ara</span><span><i class="rat"></i>dubtós</span><span><i style="background:#ee8018"></i>vent +40</span><span><i style="background:#c81a1c"></i>+60</span>${BPA?'<span><b class="r al">▲</b>allaus</span>':''}</span><span class="llarg">${q[0].toUpperCase()+q.slice(1)}. Vent: ràfega prudent en km/h, estimada entre cims. Vora vermella: dia advers de 9 a 18 h. Neu: satèl·lit, ${diaCurt(DIES_SAT-1)}–avui; no és la del dia triat.</span>${satMal?' <b>No arriben les imatges del satèl·lit: no sé on hi ha neu.</b>':''}${avisRelleu()}${AVIS.provat&&(!avisFresc()||Object.keys(AVIS.ok).length<3)?' <b>Avisos oficials: no els puc comprovar.</b>':''}`;
 }
 
@@ -2952,7 +2953,7 @@ document.addEventListener('click',e=>{
   else if(x.r){$('q').value='';tria(TROB[x.r])}
   else if(x.a=='tanca'){vol++;S.sel=S.det=null;$('detall').hidden=true;$('inici').hidden=false;tot()}
   else if(x.a=='reintenta')tria(S.sel);
-  else if(x.v){niv=+x.v;store.set('tm-niv2',niv);pinta()}
+  else if(x.v){niv=+x.v;pinta()}
   else if(x.nt){neuTipus=+x.nt;pinta()}
   else if(x.a=='anima'){anima=!anima;clau='';pinta()}
   else if(x.a=='fav'){
