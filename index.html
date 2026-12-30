@@ -1862,6 +1862,9 @@ function resum(B,d,p,ix){
 const EST=['Favorable','Precaució','Advers','Provisional'],VER=['Temps favorable','Precaució','Condicions adverses','De moment, favorable'];
 /* ---- Allaus (ICGC) i estacions (Meteocat) ---- */
 let BPA=null,OBS=[],errBPA=false,errOBS=false;
+/* La Generalitat ha arribat a publicar les altituds sense el punt decimal (2288,0 m = «22880»).
+   Cap estació no passa de 3.500 m: si n'hi ha alguna, totes venen multiplicades per 10 */
+const alcada=(a,f=1)=>{let e=+a/f;while(e>=3500)e/=10;return Math.round(e)};
 const dins=(R,x,y)=>{let c=false;for(let i=0,j=R.length-1;i<R.length;j=i++){const [a,b]=R[i],[u,v]=R[j];if(b>y!=v>y&&x<(u-a)*(y-b)/(v-b)+a)c=!c}return c};
 const zonaDe=p=>Object.keys(ZA).find(k=>ZA[k].some(R=>dins(R,p.lon,p.lat)));
 /* Entre novembre i maig, per sobre de 1.600 m, l'absència de butlletí mai no pot quedar com a «favorable» */
@@ -1899,7 +1902,8 @@ async function carregaEstacions(){
       else if(o.codi_variable=='38')m.neu=v;
       else if(Date.now()-t<2.6*36e5)m.g=Math.max(m.g||0,Math.round(v*3.6));
     }
-    OBS=E.map(e=>({n:e.nom_estacio.replace(/ \([\d.,]+ m\)/,''),lat:+(+e.latitud).toFixed(4),lon:+(+e.longitud).toFixed(4),e:Math.round(+e.altitud),o:M[e.codi_estacio]})).filter(x=>x.o&&x.o.T!=null&&x.lat>40).sort((a,b)=>b.e-a.e);
+    const f=E.some(e=>+e.altitud>=5000)?10:1;
+    OBS=E.map(e=>({n:e.nom_estacio.replace(/ \([\d.,]+ m\)/,''),lat:+(+e.latitud).toFixed(4),lon:+(+e.longitud).toFixed(4),e:alcada(e.altitud,f),o:M[e.codi_estacio]})).filter(x=>x.o&&x.o.T!=null&&x.lat>40).sort((a,b)=>b.e-a.e);
     errOBS=!OBS.length;
   }catch{errOBS=true}
   tot();
@@ -2700,7 +2704,7 @@ function desa(k,d){
 const horesDe=t=>Math.max(1,Math.round((Date.now()-t)/36e5));
 const DET={};let vol=0;
 async function tria(p){
-  aturar();S.sel=p;S.det=null;const jo=++vol;
+  aturar();if(p.e>=4900)p.e=alcada(p.e,10);S.sel=p;S.det=null;const jo=++vol;
   /* El cercle de 50 km sencer, deixant lloc al resum de dalt */
   S.capa='tot';controls();map.invalidateSize(false);
   map.fitBounds(L.latLng(p.lat,p.lon).toBounds(1e5),{paddingTopLeft:[8,innerWidth>900?125:innerWidth>600?130:100],paddingBottomRight:[8,innerWidth>600?30:70],animate:false});
