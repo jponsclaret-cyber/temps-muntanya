@@ -2822,7 +2822,9 @@ function perills(R){
 }
 function avis50(R){
   const P=perills(R),ch=(x,t)=>`<span style="background:${x.f};color:${x.c}">${t}</span>`;
-  return`<div class="cap50"><b>${esc(R.p.n)}, 50 km al voltant</b>${triaHores(true)}</div><div class="gran">${quanF(R.ix)}.</div>
+  /* La previsió és del lloc triat, encara que el mapa (o el botó «on soc») se n'hagi anat a un altre lloc */
+  const fora=!map.getBounds().contains([R.p.lat,R.p.lon]);
+  return`<div class="cap50"><b>${esc(R.p.n)} (${R.p.e.toLocaleString('ca')} m), 50 km al voltant</b>${triaHores(true)}</div>${fora?`<div class="fora"><b>La previsió és d'un lloc que no es veu al mapa, a ${Math.round(km(R.p,{lat:map.getCenter().lat,lon:map.getCenter().lng}))} km del centre.</b> Toca el mapa per tenir la d'aquí. <button class="b2" data-a="veure">Mostra'l</button></div>`:''}<div class="gran">${quanF(R.ix)}.</div>
     <div class="chips">${xipsAvisos(R.p,R.ix)}${ch(P.vent,'Ràfega '+R.r.g)}${ch(P.fred,'Sensació '+P.fred.v)}${ch(P.neu,R.jo.cm>=1?'Neu '+P.neu.v:R.r.mm>=.3?P.neu.v:R.r.v/R.r.n>=.3?(R.r.t1<=1?'Pot nevar':'Pot ploure'):'Sec')}${ch(P.allaus,'Allaus '+(R.grau||(R.senseB?'?':'—')))}${R.tempesta?ch(P.temp,'Tempesta'):''}${R.r.fg?ch(P.boira,'Boira'):''}</div>
     ${faltaRadi(R)}<div class="gran">${hiHaVent()?escala():''}</div>`;
 }
@@ -2957,6 +2959,7 @@ document.addEventListener('click',e=>{
   else if(x.r){$('q').value='';tria(TROB[x.r])}
   else if(x.a=='tanca'){vol++;S.sel=S.det=null;$('detall').hidden=true;$('inici').hidden=false;tot()}
   else if(x.a=='reintenta')tria(S.sel);
+  else if(x.a=='veure')map.setView([S.sel.lat,S.sel.lon]);
   else if(x.v){niv=+x.v;pinta()}
   else if(x.nt){neuTipus=+x.nt;pinta()}
   else if(x.a=='anima'){anima=!anima;clau='';pinta()}
