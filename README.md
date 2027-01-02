@@ -2,7 +2,7 @@
 
 Mapa del temps per al Pirineu, Catalunya i Espanya que compara 7 models meteorològics, amb el butlletí d'allaus de l'ICGC i les estacions del Meteocat.
 
-La capa «Tot» ajunta cel, temperatura, ràfega, allaus i veredicte, i el vent es mou sobre el mapa (vent mitjà del model ICON; orientatiu, no el d’un cim).
+La capa «Tot» ajunta cel, temperatura, vent mitjà i ràfega («24/56»), allaus i veredicte, i el vent es mou sobre el mapa (vent mitjà del model ICON; orientatiu, no el d’un cim).
 
 El color del vent és progressiu i surt de les ràfegues als cims, i la capa «Neu» ensenya la neu nova prevista i el gruix mesurat a les estacions.
 

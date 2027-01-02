@@ -92,6 +92,7 @@ a{color:inherit;text-underline-offset:3px}
 /* Capa «Tot»: el gruix i el color de la vora diuen el veredicte */
 .pin.tot{flex-direction:column;gap:0;padding:0 3px;background:#fff;color:#182629;border:1px solid #5e6f74}
 .pin.tot span{display:flex;align-items:center;gap:2px;line-height:14px}
+.pin.tot small,.pin.mos small{font-size:10px;line-height:inherit;opacity:1}
 .pin.tot span svg{width:13px;height:13px;margin-left:-1px}
 .pin.tot.v0{background:#dff1e4;border:1px solid #1d7a3e}
 .pin.tot.v1{background:#fcebc6;border:1.5px solid #9a6200}
@@ -116,7 +117,7 @@ a{color:inherit;text-underline-offset:3px}
 .pin.mos{background:#fff;color:#182629;padding:0 4px;gap:2px}
 .pin.mos svg{width:19px;height:19px;margin:-2px -1px -2px -2px}
 .pin.mos.adv{box-shadow:0 0 0 2px #d6202b,0 1px 3px #0006}
-.pin.mos b.r{display:flex;align-items:center;gap:1px;font-size:11px;padding:0 3px}.pin.mos b.r svg{margin:0}
+.pin.mos b.r{display:flex;align-items:center;gap:1px;line-height:16px;font-size:11px;padding:0 3px}.pin.mos b.r svg{margin:0}
 .pin.mos u{width:14px;text-align:center;text-decoration:none;font:800 11px/14px var(--t);border-radius:50%;box-shadow:0 0 0 1px #182629}
 .ambtot .pin em.nom{color:#fff;text-shadow:0 0 2px #000,0 0 3px #000,0 0 4px #000}
 .lm{display:flex;flex-wrap:wrap;gap:1px 9px;font:600 13px/1.45 var(--t)}.lm span{display:flex;align-items:center;gap:4px}
@@ -128,7 +129,7 @@ a{color:inherit;text-underline-offset:3px}
 #franja{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px 4px;padding:4px 6px 6px;border-top:1px solid var(--line);font-family:var(--t)}
 #franja p{grid-column:1/-1;font-size:12px;line-height:1.3;color:var(--mute);margin-bottom:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #franja button{position:relative;display:flex;flex-direction:column;align-items:center;border-radius:8px;padding:5px 0 3px;font-size:12.5px;line-height:1.25;font-weight:600;color:#182629;border:2px solid transparent;white-space:nowrap}
-#franja button>b{font-size:14px}#franja svg{width:26px;height:26px}#franja .fv{font-size:14px;font-weight:700}
+#franja button>b{font-size:14px}#franja svg{width:26px;height:26px}#franja .fv{font-size:14px;font-weight:700}#franja .fw{font-size:11px;line-height:1.1;letter-spacing:-.2px}
 #franja .q0{background:#bfe6ca}#franja .q1{background:#fbdc97}#franja .q2{background:#f3b1ae}#franja .buit{background:var(--soft);color:var(--mute)}
 #franja .prov{border:2px dashed #18262955}
 #franja [aria-pressed=true]{border:2px solid #182629;box-shadow:0 0 0 1px var(--bg),0 0 0 3px var(--ink)}
@@ -157,7 +158,9 @@ a{color:inherit;text-underline-offset:3px}
 .ft{--a:18px;color:var(--ink);font-size:15px}
 .fs{--a:16px;font-size:13px}
 .fr{--a:16px;font-size:12px}
-.fg{--a:20px;font-size:14px;font-weight:700}
+.fm{--a:17px;font-size:13px;font-weight:700;color:var(--ink)}
+#etq .fg,#etq .fm{font-size:11.5px;font-weight:600;color:inherit}
+.fg{--a:17px;font-size:13px;font-weight:700}
 .fd{--a:18px;color:var(--ink)}.fd svg{vertical-align:middle}
 
 /* Tauler */
@@ -192,8 +195,9 @@ section{display:grid;gap:18px}
 .franges svg{width:28px;height:28px}
 .franges b{font:700 17px/1 var(--t)}
 .setmana{display:grid;gap:0}
-.setmana button{display:grid;grid-template-columns:52px 28px 84px minmax(0,1fr) auto;gap:8px;align-items:center;text-align:left;min-height:46px;border-top:1px solid var(--line);padding:4px 6px;font-size:15px}
+.setmana button{display:grid;grid-template-columns:44px 26px 82px minmax(max-content,1fr) auto;gap:6px;align-items:center;text-align:left;min-height:46px;border-top:1px solid var(--line);padding:4px 6px;font-size:15px}
 .setmana button[aria-pressed=true]{background:var(--soft)}
+.setmana .est{font-size:12px;padding-left:5px;padding-right:5px}.setmana .mut{white-space:nowrap}.setmana small{font-size:12px}
 .setmana svg{width:26px;height:26px}
 .setmana b{font:600 17px var(--t)}
 .scroll{overflow-x:auto}
@@ -288,7 +292,8 @@ details ul{margin:0;padding-left:18px}
       <li id="fonts"></li>
       <li>Es consulten totes a través d'<a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>, que és gratuït i publica les dades dels serveis meteorològics.</li>
       <li>Temperatura, pluja i núvols: el valor del mig de tots els models.</li>
-      <li>Vent: ràfega prudent. Agafa el valor alt dels 4 models que l'encerten més i, a la muntanya, hi suma un marge del 15 % per a avui i demà, del 25 % a 2 dies i del 35 % de 3 dies endavant.</li>
+      <li>Vent: «24/56» vol dir vent mitjà de 24 km/h i ràfega de fins a 56. La ràfega és la punta de cada franja de 3 hores, no el que bufa tota l'estona. El vent mitjà és el valor alt de 4 models, sense marge: en cims molt exposats i amb vent fort n'hi pot haver més. El color i el veredicte surten de la ràfega.</li>
+      <li>Ràfega prudent: agafa el valor alt dels 4 models que l'encerten més i, a la muntanya, hi suma un marge del 15 % per a avui i demà, del 25 % a 2 dies i del 35 % de 3 dies endavant.</li>
       <li>Comprovat amb 13 estacions del Meteocat de 1.971 a 2.537 m, del 21 de setembre al 20 de desembre del 2026, amb previsions fetes el dia abans. La temperatura s'equivoca d'1 °C de mitjana. En 109 dels 112 casos de pluja, almenys 3 de cada 10 models n'havien donat. En els 81 casos amb ràfegues de més de 60 km/h sempre hauria sortit precaució o advers (69 són de la segona meitat del període, que no es va fer servir per ajustar el càlcul). Fet 3 dies abans, en 3 dels 81 no hauria avisat.</li>
       <li>No està comprovat per sobre de 2.537 m, a l'estiu, amb tempestes, ni a França, l'Aragó o la resta d'Espanya.</li>
       <li>«5/7» vol dir que 5 dels 7 models disponibles donen pluja o neu en aquella franja de 3 hores.</li>
@@ -1794,7 +1799,7 @@ Pog de Montségur|42.8756|1.8327|1200`.split('\n').map(l=>{const [n,a,o,e]=l.spl
 const TOTS=PTS.concat(CIMS);
 const ZONES={Pirineu:[[42.1,-1.3],[43.05,3.1]],Catalunya:[[40.55,.2],[42.85,3.3]],Espanya:[[36.2,-8.8],[43.6,3.6]]};
 const CAPES={tot:'Tot',cel:'Sol i núvols',pluja:'Pluja i neu',neu:'Neu',vent:'Vent',temp:'Temperatura',allaus:'Allaus',ara:'Mesurat ara'};
-const PEU={cel:'Cel i temperatura',pluja:'Mil·límetres en 3 hores i quants models en donen',vent:'Ràfega prudent en km/h; la fletxa diu cap on bufa',temp:'Temperatura en °C'};
+const PEU={cel:'Cel i temperatura',pluja:'Mil·límetres en 3 hores i quants models en donen',vent:'Vent mitjà i ràfega prudent, en km/h; la fletxa diu cap on bufa',temp:'Temperatura en °C'};
 const ZA={"1":[[[0.7683,42.6093],[0.7687,42.6108],[0.7442,42.6148],[0.7383,42.6118],[0.7078,42.6216],[0.7002,42.6264],[0.6981,42.6292],[0.6994,42.6362],[0.6952,42.6589],[0.6811,42.6654],[0.6721,42.6813],[0.6663,42.6828],[0.6601,42.6909],[0.6679,42.689],[0.6756,42.6908],[0.6752,42.7019],[0.6816,42.7057],[0.6824,42.709],[0.6729,42.7188],[0.6801,42.7232],[0.6776,42.7278],[0.6709,42.7308],[0.6665,42.7415],[0.6633,42.7432],[0.664,42.7485],[0.6609,42.7518],[0.6388,42.7541],[0.6497,42.762],[0.6508,42.7656],[0.6682,42.7742],[0.6533,42.7772],[0.6459,42.7834],[0.6525,42.7876],[0.6604,42.7986],[0.6707,42.8035],[0.6699,42.8082],[0.6644,42.8145],[0.6695,42.8243],[0.6601,42.8308],[0.6593,42.8385],[0.6772,42.8477],[0.6775,42.8556],[0.6937,42.8561],[0.709,42.8619],[0.7167,42.8582],[0.7214,42.8602],[0.7303,42.8562],[0.7347,42.8533],[0.7358,42.8485],[0.7571,42.8441],[0.7777,42.8362],[0.7878,42.8363],[0.8006,42.841],[0.8114,42.8387],[0.8353,42.8283],[0.8568,42.8269],[0.8671,42.8181],[0.8888,42.811],[0.9062,42.8009],[0.908,42.797],[0.9148,42.7964],[0.926,42.7895],[0.9349,42.7886],[0.934,42.7916],[0.938,42.7963],[0.9602,42.8056],[0.9861,42.7859],[1.0053,42.791],[1.0222,42.7863],[1.0434,42.785],[1.0433,42.7819],[1.0469,42.7814],[1.0732,42.7829],[1.0791,42.7885],[1.0873,42.7785],[1.0939,42.7746],[1.109,42.7709],[1.1103,42.7662],[1.1199,42.7628],[1.1282,42.7553],[1.1326,42.7503],[1.1299,42.7455],[1.1347,42.7361],[1.1334,42.7282],[1.149,42.7213],[1.1602,42.7114],[1.1692,42.7084],[1.1759,42.7091],[1.1788,42.7129],[1.191,42.7175],[1.2171,42.7203],[1.2299,42.7274],[1.2463,42.7225],[1.2525,42.7146],[1.2643,42.7154],[1.2708,42.7185],[1.2775,42.7171],[1.2792,42.7142],[1.2931,42.7193],[1.3103,42.718],[1.3274,42.7244],[1.3343,42.7242],[1.3382,42.7191],[1.3578,42.7197],[1.3582,42.7153],[1.3527,42.7109],[1.3528,42.7012],[1.3646,42.6947],[1.3763,42.6944],[1.3881,42.6879],[1.3864,42.6791],[1.3896,42.6741],[1.3873,42.669],[1.3975,42.6685],[1.4049,42.6567],[1.4135,42.6547],[1.4166,42.6412],[1.4158,42.635],[1.4204,42.6244],[1.4278,42.621],[1.43,42.6167],[1.429,42.6126],[1.4374,42.603],[1.4432,42.6028],[1.4384,42.5921],[1.4285,42.5878],[1.4141,42.5985],[1.4015,42.5952],[1.3814,42.6029],[1.3779,42.6043],[1.3761,42.6122],[1.3698,42.6189],[1.3508,42.6282],[1.3364,42.6482],[1.3318,42.6501],[1.3115,42.6472],[1.2965,42.649],[1.2809,42.6649],[1.2718,42.6716],[1.2629,42.6746],[1.2556,42.6759],[1.2334,42.6716],[1.223,42.672],[1.1852,42.6799],[1.1644,42.6796],[1.1532,42.6828],[1.144,42.6809],[1.1359,42.6839],[1.1298,42.6818],[1.1093,42.6849],[1.085,42.6811],[1.0669,42.6947],[1.0517,42.7021],[1.0402,42.701],[1.0328,42.6918],[1.0204,42.6842],[1.0067,42.6664],[1.005,42.6381],[0.9942,42.626],[0.99,42.6126],[0.9658,42.6039],[0.9592,42.6046],[0.9523,42.5937],[0.9413,42.5904],[0.9224,42.5924],[0.9133,42.6004],[0.91,42.6069],[0.9027,42.6084],[0.8928,42.6159],[0.8975,42.6248],[0.8777,42.6321],[0.8668,42.6239],[0.8543,42.62],[0.8393,42.609],[0.826,42.605],[0.813,42.617],[0.8045,42.6182],[0.7683,42.6093]]],"5":[[[1.5344,42.3043],[1.5623,42.3119],[1.5875,42.3103],[1.6004,42.3144],[1.606,42.3199],[1.6206,42.3149],[1.634,42.3145],[1.6446,42.3217],[1.66,42.3143],[1.679,42.3179],[1.6938,42.3246],[1.7297,42.3267],[1.7579,42.3267],[1.7838,42.3233],[1.7948,42.3254],[1.796,42.3217],[1.8022,42.3178],[1.8091,42.3187],[1.8216,42.3265],[1.8302,42.3365],[1.8633,42.3437],[1.883,42.3535],[1.8929,42.3547],[1.909,42.354],[1.9359,42.3424],[1.9535,42.3414],[1.9617,42.3335],[1.9607,42.3225],[1.9524,42.3184],[1.9286,42.2989],[1.914,42.3028],[1.9104,42.3121],[1.9,42.3202],[1.8741,42.3137],[1.8596,42.313],[1.8312,42.3017],[1.8018,42.3014],[1.7962,42.2948],[1.7752,42.2917],[1.7557,42.2935],[1.7416,42.2914],[1.7284,42.2841],[1.7067,42.2836],[1.6852,42.2865],[1.6613,42.2805],[1.6405,42.2885],[1.5813,42.2875],[1.5158,42.2703],[1.5056,42.2695],[1.4983,42.2728],[1.4901,42.2807],[1.5036,42.2877],[1.5317,42.2962],[1.5344,42.3043]]],"3":[[[0.9981,42.3718],[1.0069,42.3914],[1.017,42.3959],[1.0219,42.4011],[1.0291,42.4253],[1.0202,42.4404],[1.0214,42.4583],[1.0179,42.4722],[1.0185,42.4787],[1.0229,42.4841],[1.0251,42.4998],[1.0302,42.5067],[1.0238,42.5156],[1.0262,42.5233],[1.0202,42.5329],[1.0112,42.5392],[1.0005,42.5385],[0.9901,42.551],[0.9788,42.5551],[0.9803,42.5696],[0.9782,42.5761],[0.965,42.5923],[0.9531,42.5953],[0.9592,42.6046],[0.9658,42.6039],[0.99,42.6126],[0.9942,42.626],[1.005,42.6381],[1.0067,42.6664],[1.0204,42.6842],[1.0328,42.6918],[1.0402,42.701],[1.0517,42.7021],[1.0669,42.6947],[1.085,42.6811],[1.0891,42.6806],[1.1093,42.6849],[1.1298,42.6818],[1.1359,42.6839],[1.144,42.6809],[1.1532,42.6828],[1.1644,42.6796],[1.1852,42.6799],[1.223,42.672],[1.2334,42.6716],[1.2556,42.6759],[1.2629,42.6746],[1.2718,42.6716],[1.2809,42.6649],[1.2965,42.649],[1.3115,42.6472],[1.3318,42.6501],[1.3364,42.6482],[1.3508,42.6282],[1.3738,42.615],[1.3779,42.6043],[1.4015,42.5952],[1.4141,42.5985],[1.4275,42.589],[1.4267,42.5818],[1.4335,42.5745],[1.4433,42.5717],[1.4441,42.5682],[1.4409,42.5642],[1.4239,42.5567],[1.4189,42.5443],[1.4149,42.5409],[1.4146,42.5361],[1.4371,42.5426],[1.4517,42.5398],[1.4553,42.5278],[1.4592,42.5258],[1.4686,42.5099],[1.4425,42.4955],[1.4248,42.4931],[1.4173,42.4838],[1.4321,42.4834],[1.4396,42.4777],[1.4398,42.4677],[1.445,42.4621],[1.4347,42.4451],[1.435,42.4323],[1.4291,42.424],[1.4272,42.4076],[1.4089,42.4042],[1.4006,42.3859],[1.3927,42.3801],[1.369,42.3812],[1.3603,42.3751],[1.3449,42.3797],[1.3397,42.389],[1.3148,42.3901],[1.2724,42.3818],[1.2483,42.3834],[1.2388,42.381],[1.226,42.372],[1.2063,42.3669],[1.1591,42.371],[1.1423,42.3863],[1.127,42.39],[1.1048,42.3678],[1.0843,42.3607],[1.077,42.3625],[1.0668,42.37],[1.0564,42.3727],[1.0458,42.3694],[1.0267,42.3693],[1.013,42.3665],[0.9981,42.3718]]],"4":[[[1.5399,42.4328],[1.5516,42.4341],[1.5538,42.4377],[1.553,42.4436],[1.5601,42.4492],[1.5562,42.4544],[1.5606,42.4586],[1.5677,42.4585],[1.5738,42.4525],[1.5813,42.4499],[1.5863,42.4609],[1.5986,42.4678],[1.6063,42.4645],[1.622,42.4654],[1.6317,42.4625],[1.6363,42.4676],[1.6565,42.4663],[1.6624,42.4735],[1.6608,42.4781],[1.6622,42.4926],[1.6695,42.5052],[1.6747,42.4975],[1.6796,42.4946],[1.6886,42.4952],[1.703,42.491],[1.7254,42.5027],[1.7309,42.4925],[1.7474,42.4947],[1.7605,42.4898],[1.7626,42.4867],[1.7684,42.4883],[1.792,42.4855],[1.8047,42.4901],[1.8174,42.4827],[1.8235,42.4859],[1.8442,42.4762],[1.8475,42.4683],[1.8557,42.4635],[1.8593,42.4626],[1.8626,42.4658],[1.8817,42.4592],[1.8842,42.4477],[1.879,42.4385],[1.8627,42.4265],[1.8524,42.4241],[1.8409,42.4254],[1.8342,42.4179],[1.8292,42.419],[1.8215,42.4034],[1.8146,42.399],[1.8108,42.3998],[1.8091,42.3902],[1.8023,42.3844],[1.7978,42.3824],[1.7912,42.3857],[1.7557,42.3797],[1.7485,42.3796],[1.715,42.3895],[1.6847,42.3832],[1.6469,42.3841],[1.6365,42.3871],[1.6259,42.3825],[1.5818,42.3848],[1.5735,42.3815],[1.5406,42.382],[1.5308,42.3912],[1.5305,42.4071],[1.5233,42.42],[1.5399,42.4328]]],"6":[[[1.5174,42.2708],[1.5813,42.2875],[1.6405,42.2885],[1.6613,42.2805],[1.6852,42.2865],[1.7067,42.2836],[1.7284,42.2841],[1.7416,42.2914],[1.7557,42.2935],[1.7752,42.2917],[1.7962,42.2948],[1.8018,42.3014],[1.8312,42.3017],[1.8596,42.313],[1.8741,42.3137],[1.9,42.3202],[1.9065,42.3166],[1.914,42.3028],[1.9175,42.3005],[1.9286,42.2989],[1.9315,42.302],[1.9453,42.296],[1.9624,42.2998],[1.9845,42.3009],[2.0107,42.3099],[2.0195,42.31],[2.0368,42.3053],[2.0649,42.2919],[2.1228,42.2751],[2.1285,42.2717],[2.1286,42.2666],[2.1271,42.2629],[2.1218,42.2606],[2.0821,42.2626],[2.0329,42.259],[2.0038,42.2633],[1.9768,42.2603],[1.9641,42.2633],[1.9178,42.2631],[1.8902,42.2691],[1.8822,42.2667],[1.8639,42.268],[1.8506,42.261],[1.812,42.2675],[1.783,42.2632],[1.7643,42.2528],[1.7527,42.2433],[1.7482,42.2376],[1.7472,42.2305],[1.7524,42.2183],[1.7598,42.2119],[1.8148,42.2068],[1.8229,42.2026],[1.8228,42.1873],[1.8296,42.1715],[1.8251,42.1641],[1.8318,42.1528],[1.8247,42.1448],[1.8302,42.1367],[1.8299,42.1335],[1.8149,42.1186],[1.8017,42.1159],[1.7887,42.1181],[1.77,42.1176],[1.7639,42.1209],[1.7536,42.1404],[1.7514,42.1545],[1.7471,42.1599],[1.7359,42.1668],[1.7102,42.1753],[1.7,42.1735],[1.6801,42.1747],[1.6668,42.1663],[1.6614,42.1657],[1.6297,42.1719],[1.6008,42.1687],[1.597,42.1655],[1.5909,42.1493],[1.5838,42.1435],[1.5373,42.129],[1.5232,42.1291],[1.5029,42.1346],[1.4824,42.1309],[1.4564,42.1342],[1.4463,42.1446],[1.4312,42.1526],[1.4307,42.1571],[1.44,42.1677],[1.4565,42.1756],[1.4542,42.1917],[1.4748,42.211],[1.4808,42.223],[1.4893,42.2311],[1.5154,42.2422],[1.5174,42.2708]]],"2":[[[0.7679,42.605],[0.7676,42.6089],[0.8045,42.6182],[0.813,42.617],[0.826,42.605],[0.8393,42.609],[0.8543,42.62],[0.8668,42.6239],[0.8777,42.6321],[0.8975,42.6248],[0.8928,42.6159],[0.9027,42.6084],[0.91,42.6069],[0.9133,42.6004],[0.9224,42.5924],[0.9413,42.5904],[0.9531,42.5953],[0.965,42.5923],[0.9798,42.5735],[0.9788,42.5551],[0.9901,42.551],[1.0005,42.5385],[1.0158,42.5376],[1.0254,42.5261],[1.0267,42.5199],[1.0238,42.5156],[1.0302,42.5067],[1.0251,42.4998],[1.0229,42.4841],[1.0185,42.4787],[1.0179,42.4722],[1.0214,42.4583],[1.0202,42.4404],[1.0291,42.4253],[1.0219,42.4011],[1.017,42.3959],[1.0069,42.3914],[0.9986,42.3743],[0.9972,42.3658],[0.9851,42.3607],[0.9637,42.3595],[0.9616,42.3898],[0.9259,42.3829],[0.9139,42.3872],[0.8974,42.3986],[0.8837,42.3969],[0.875,42.3933],[0.8676,42.4102],[0.8576,42.4239],[0.8516,42.4193],[0.8353,42.4263],[0.8077,42.4269],[0.7927,42.4349],[0.7796,42.4471],[0.7591,42.4549],[0.7442,42.4747],[0.7373,42.4743],[0.7157,42.4796],[0.7146,42.4882],[0.7307,42.4983],[0.7327,42.5043],[0.7393,42.5061],[0.7293,42.512],[0.7209,42.5131],[0.7242,42.5195],[0.7222,42.5268],[0.735,42.5416],[0.7378,42.5377],[0.7503,42.5347],[0.7413,42.5457],[0.7496,42.5521],[0.7509,42.5612],[0.7582,42.5707],[0.76,42.593],[0.7679,42.605]]],"7":[[[2.0104,42.3457],[2.0235,42.3555],[2.0309,42.3577],[2.0592,42.3584],[2.0724,42.3658],[2.0853,42.3622],[2.0891,42.3737],[2.1165,42.3832],[2.1152,42.3951],[2.1213,42.397],[2.1239,42.4066],[2.1289,42.4126],[2.1574,42.4238],[2.1679,42.4243],[2.1804,42.4182],[2.2014,42.4165],[2.2244,42.4258],[2.2444,42.4288],[2.2566,42.4388],[2.2667,42.4339],[2.2722,42.4339],[2.2784,42.4288],[2.2913,42.4235],[2.2991,42.4235],[2.3061,42.4287],[2.3122,42.4286],[2.319,42.4253],[2.3201,42.4211],[2.3257,42.4171],[2.3441,42.4167],[2.3452,42.4102],[2.3483,42.4066],[2.3721,42.4003],[2.3858,42.4003],[2.403,42.3936],[2.3972,42.3789],[2.4046,42.367],[2.4078,42.354],[2.4074,42.3486],[2.3768,42.3587],[2.369,42.3464],[2.3392,42.3471],[2.3337,42.3244],[2.3637,42.3124],[2.3599,42.3039],[2.3612,42.2951],[2.3593,42.2919],[2.3263,42.2708],[2.3074,42.2658],[2.2651,42.2596],[2.2586,42.2644],[2.2369,42.2617],[2.2212,42.2656],[2.2055,42.2652],[2.1903,42.2603],[2.1395,42.2647],[2.1228,42.2751],[2.0649,42.2919],[2.0368,42.3053],[2.0195,42.31],[2.0107,42.3099],[1.9845,42.3009],[1.9403,42.2968],[1.9315,42.302],[1.9607,42.3225],[1.9612,42.3258],[1.9886,42.3321],[1.9988,42.3418],[2.0104,42.3457]]]};
 const GRAU={1:['Feble','#ccff66','#182629'],2:['Moderat','#ffff00','#182629'],3:['Marcat','#ff9900','#182629'],4:['Fort','#e0101a','#fff'],5:['Molt fort','#3a0006','#fff']};
 
@@ -1830,6 +1835,15 @@ function rafega(m,d,e){
   const f=e>=900?(d<2?1.15:d<3?1.25:1.35):(d<2?1:d<3?1.1:1.15);
   return Math.round(quant(a,.75)*f);
 }
+/* Vent mitjà: el valor alt dels mateixos 4 models, sense marge. Comprovat amb 13 estacions altes del Meteocat
+   (14 dies, desembre 2026): de mitjana surt 5 km/h alt, però amb vent fort en surt uns 14 de baix */
+function ventMitja(m,g){
+  let a=VENT.map(i=>m[i]?.vm).filter(x=>x!=null);
+  if(a.length<3&&m.ecmwf_ifs?.vm!=null)a.push(m.ecmwf_ifs.vm);
+  return a.length?Math.round(Math.min(quant(a,.75),g??1e3)):null;
+}
+/* «24/56»: vent mitjà i ràfega, sempre en aquest ordre */
+const vr=(v,g)=>`${v==null?'–':Math.round(v)}<small>/${g??'?'}</small>`;
 function agrega(h,e){
   const out=[];
   for(let b=0;b<56;b++){
@@ -1837,8 +1851,8 @@ function agrega(h,e){
     if(!m.length){out.push(null);continue}
     const col=k=>m.map(x=>x[k]).filter(x=>x!=null),md=k=>{const a=col(k);return a.length?quant(a,.5):null};
     const w=col('w');let x=0,y=0;w.forEach(a=>{x+=Math.sin(a*Math.PI/180);y+=Math.cos(a*Math.PI/180)});
-    const n=m.length;
-    out.push({T:+md('T').toFixed(1),mm:+md('mm').toFixed(1),v:m.filter(q=>q.mm>=.3).length,n,g:rafega(pm,b>>3,e),c:Math.round(md('c')??50),
+    const n=m.length,g=rafega(pm,b>>3,e);
+    out.push({T:+md('T').toFixed(1),mm:+md('mm').toFixed(1),v:m.filter(q=>q.mm>=.3).length,n,g,vm:ventMitja(pm,g),c:Math.round(md('c')??50),
       w:Math.round((Math.atan2(x,y)*180/Math.PI+360)%360),st:m.filter(q=>q.st).length>=2?1:0,fg:m.filter(q=>q.fg).length>=n/2?1:0,z:md('z')});
   }
   return out;
@@ -1848,14 +1862,15 @@ const sensacio=(T,g)=>{const v=.6*(g||0);return T<=10&&v>4.8?13.12+.6215*T-11.37
 function resum(B,d,p,ix){
   if(!ix&&d==0&&new Date().getHours()>=18)return null;
   const b=(ix||[3,4,5].map(i=>d*8+i)).map(i=>B[i]).filter(Boolean);if(!b.length)return null;
-  const r={t0:Math.min(...b.map(x=>x.T)),t1:Math.max(...b.map(x=>x.T)),g:Math.max(...b.map(x=>x.g||0)),mm:b.reduce((a,x)=>a+x.mm,0),c:mitj(b.map(x=>x.c)),st:b.some(x=>x.st),fg:b.filter(x=>x.fg).length>1,s:Math.min(...b.map(x=>sensacio(x.T,x.g)))};
+  const r={t0:Math.min(...b.map(x=>x.T)),t1:Math.max(...b.map(x=>x.T)),g:Math.max(...b.map(x=>x.g||0)),vm:(a=>a.length?Math.round(mitj(a)):null)(b.map(x=>x.vm).filter(x=>x!=null)),mm:b.reduce((a,x)=>a+x.mm,0),c:mitj(b.map(x=>x.c)),st:b.some(x=>x.st),fg:b.filter(x=>x.fg).length>1,s:Math.min(...b.map(x=>sensacio(x.T,x.g)))};
   const q=b.reduce((a,x)=>x.v/x.n>a.v/a.n?x:a);r.v=q.v;r.n=q.n;r.f=q.v/q.n;
   const m=[],neu=r.t1<=1,add=(l,t)=>m.push([l,t]);
   if(r.st)add(2,'Risc de tempesta.');
   const fort=b.some(x=>x.mm>=3&&x.v/x.n>=.6);
   if(fort)add(2,`${neu?'Nevada':'Pluja'} clara: ${r.v} de ${r.n} models hi coincideixen, ${neu?`uns ${Math.round(r.mm*.7)} a ${Math.round(r.mm)} cm`:`uns ${Math.round(r.mm)} mm`}.`);
   else if(r.f>=.3)add(1,`Pot ${neu?'nevar':'ploure'}: ho donen ${r.v} de ${r.n} models.`);
-  if(r.g>60)add(2,`Ràfegues de fins a ${r.g} km/h.`);else if(r.g>40)add(1,`Ràfegues de fins a ${r.g} km/h.`);
+  const raf=`Ràfegues de fins a ${r.g} km/h${r.vm!=null?`, amb un vent mitjà d'uns ${r.vm}`:''}.`;
+  if(r.g>60)add(2,raf);else if(r.g>40)add(1,raf);
   if(r.s<=-15)add(2,`Sensació tèrmica d'uns ${Math.round(r.s)} °C.`);else if(r.s<0)add(1,`Sensació tèrmica d'uns ${Math.round(r.s)} °C.`);
   if(r.fg)add(1,'Boira probable.');
   if(r.n<4)add(1,`Només ${r.n} models arriben a aquest dia.`);
@@ -1899,7 +1914,7 @@ async function carregaEstacions(){
   try{
     const B='https://analisi.transparenciacatalunya.cat/resource/',des=new Date(Date.now()-4*36e5).toISOString().slice(0,19);
     const [E,O]=await Promise.all([api(B+'yqwd-vj5e.json?'+new URLSearchParams({$select:'codi_estacio,nom_estacio,altitud,latitud,longitud',$where:"nom_estat_ema='Operativa'",$limit:600})),
-      api(B+'nzvn-apee.json?'+new URLSearchParams({$select:'codi_estacio,data_lectura,codi_variable,valor_lectura,codi_estat',$where:`data_lectura>='${des}' AND codi_variable in('32','35','38','50','53','56')`,$order:'data_lectura',$limit:50000}))]);
+      api(B+'nzvn-apee.json?'+new URLSearchParams({$select:'codi_estacio,data_lectura,codi_variable,valor_lectura,codi_estat',$where:`data_lectura>='${des}' AND codi_variable in('30','32','35','38','46','48','50','53','56')`,$order:'data_lectura',$limit:50000}))]);
     const M={};
     for(const o of O){
       if(o.codi_estat=='N')continue;
@@ -1907,8 +1922,11 @@ async function carregaEstacions(){
       if(o.codi_variable=='32'){m.T=v;m.t=t}
       else if(o.codi_variable=='35')m.mm+=v;
       else if(o.codi_variable=='38')m.neu=v;
-      else if(Date.now()-t<2.6*36e5)m.g=Math.max(m.g||0,Math.round(v*3.6));
+      else if(Date.now()-t>=2.6*36e5)continue;
+      else if(['30','46','48'].includes(o.codi_variable))(m.V??=[]).push(v*3.6);
+      else m.g=Math.max(m.g||0,Math.round(v*3.6));
     }
+    for(const k in M)if(M[k].V)M[k].v=Math.round(mitj(M[k].V));
     const f=E.some(e=>+e.altitud>=5000)?10:1;
     OBS=E.map(e=>({n:e.nom_estacio.replace(/ \([\d.,]+ m\)/,''),lat:+(+e.latitud).toFixed(4),lon:+(+e.longitud).toFixed(4),e:alcada(e.altitud,f),o:M[e.codi_estacio]})).filter(x=>x.o&&x.o.T!=null&&x.lat>40).sort((a,b)=>b.e-a.e);
     errOBS=!OBS.length;
@@ -2104,11 +2122,11 @@ function pin(b,p){
   let f='#fff',c='#182629',t;
   if(S.capa=='tot'){
     const r=resum(p.B||DATA[p.n],S.d,p),z=p.e>=1600&&BPA&&BPA[zonaDe(p)],g=z&&iso(dia(S.d))<=z.fins?+z.grau_perill_primari:0;
-    return`<div class="pin mos${r&&r.q==2?' adv':''}${S.sel&&S.sel.n==p.n&&S.sel.lat==p.lat?' sel':''}">${ic(tipus(b,esNit(p,S.d,S.h)))}${gr(b.T)}${b.g>40?`<b class="r" style="background:${b.g>60?esc1(b.g,CV)[1]+';color:#fff':'#ee8018;color:#101a1c'}">${flt(b.w,10)}${b.g}</b>`:b.g==null?'<b class="r">vent ?</b>':''}${g?`<b class="r" style="background:${GRAU[g][1]};color:${GRAU[g][2]}" aria-label="perill d'allaus ${g}">▲${g}</b>`:''}${badgeAv(p,S.d)}</div>`;
+    return`<div class="pin mos${r&&r.q==2?' adv':''}${S.sel&&S.sel.n==p.n&&S.sel.lat==p.lat?' sel':''}">${ic(tipus(b,esNit(p,S.d,S.h)))}${gr(b.T)}${b.g>40?`<b class="r" style="background:${b.g>60?esc1(b.g,CV)[1]+';color:#fff':'#ee8018;color:#101a1c'}">${flt(b.w,10)}${vr(b.vm,b.g)}</b>`:b.g==null?'<b class="r">vent ?</b>':''}${g?`<b class="r" style="background:${GRAU[g][1]};color:${GRAU[g][2]}" aria-label="perill d'allaus ${g}">▲${g}</b>`:''}${badgeAv(p,S.d)}</div>`;
   }
   if(S.capa=='cel')t=ic(tipus(b,esNit(p,S.d,S.h)))+gr(b.T);
   else if(S.capa=='temp'){const k=colorT(b.T);f=`rgb(${k})`;c=tinta(k);t=gr(b.T)}
-  else if(S.capa=='vent'){[,f,c]=esc1(b.g||0,CV);t=flt(b.w)+(b.g??'?')}
+  else if(S.capa=='vent'){[,f,c]=esc1(b.g||0,CV);t=flt(b.w,14)+vr(b.vm,b.g)}
   else if(!b.v)t='<small>sec</small>';
   else{[,f,c]=esc1(b.mm,CP);t=(b.T<=1?ic('neu'):'')+(b.mm<.3?'&lt;0,3':b.mm<10?b.mm.toFixed(1).replace('.',','):Math.round(b.mm))+` <small>${b.v}/${b.n}</small>`}
   return`<div class="pin${S.sel&&S.sel.n==p.n&&S.sel.lat==p.lat?' sel':''}" style="background:${f};color:${c}">${t}</div>`;
@@ -2230,8 +2248,8 @@ function peu(){
   const vent=S.capa!='vent'?'':hiHaVent()?(niv==3?' Color: la ràfega als cims (entre cims, estimada).':''):ventMal&&niv!=3?' El vent en moviment no ha arribat.':'';
   if(S.capa=='temp')return`<span class="llarg">Temperatura, ${q}. Color: estimada a l'altitud del terreny a partir de la que donen els models als cims (amb inversió o boira, les valls poden ser més fredes). Números sense requadre: la mateixa estimació. Sense color: mar o sense dades.</span>${escalaT()}${avisRelleu()}`;
   if(S.capa=='cel')return`<span class="llarg">Sol i núvols, ${q}. Estimat a partir dels models als cims. No diu a quina altura són els núvols: un cim pot quedar per sobre d'un mar de núvols.</span>${escalaCel()}${avisRelleu()}`;
-  if(S.capa!='tot')return`<span class="llarg">${CAPES[S.capa]}, ${q}. ${PEU[S.capa]}.${vent}</span>${S.capa=='vent'&&niv!=3&&hiHaVent()?`<b>Color i línies: vent mitjà ${NIV[niv][1]}, no la ràfega dels cims.</b>`:''}${hiHaVent()?escala():''}`;
-  return`<span class="lm"><span><i style="background:#fff;box-shadow:0 0 0 1px #5e6f74"></i>neu a terra ara</span><span><i class="rat"></i>dubtós</span><span><i style="background:#ee8018"></i>vent +40</span><span><i style="background:#c81a1c"></i>+60</span>${BPA?'<span><b class="r al">▲</b>allaus</span>':''}</span><span class="llarg">${q[0].toUpperCase()+q.slice(1)}. Vent: ràfega prudent en km/h, estimada entre cims. Vora vermella: dia advers de 9 a 18 h. Neu: satèl·lit, ${diaCurt(DIES_SAT-1)}–avui; no és la del dia triat.</span>${satMal?' <b>No arriben les imatges del satèl·lit: no sé on hi ha neu.</b>':''}${avisRelleu()}${AVIS.provat&&(!avisFresc()||Object.keys(AVIS.ok).length<3)?' <b>Avisos oficials: no els puc comprovar.</b>':''}`;
+  if(S.capa!='tot')return`<span class="llarg">${CAPES[S.capa]}, ${q}. ${PEU[S.capa]}.${vent}</span>${S.capa=='vent'&&niv!=3&&hiHaVent()?`<b>Color i línies: vent mitjà ${NIV[niv][1]}, no la ràfega dels cims.</b>`:''}${S.capa=='vent'?'<span class="lm"><span>24/56: vent/ràfega dels cims</span></span>':''}${hiHaVent()?escala():''}`;
+  return`<span class="lm"><span><i style="background:#fff;box-shadow:0 0 0 1px #5e6f74"></i>neu a terra ara</span><span><i class="rat"></i>dubtós</span><span><i style="background:#ee8018"></i>ràfega +40</span><span><i style="background:#c81a1c"></i>+60</span><span>24/56: vent/ràfega</span>${BPA?'<span><b class="r al">▲</b>allaus</span>':''}</span><span class="llarg">${q[0].toUpperCase()+q.slice(1)}. Vent: ràfega prudent en km/h, estimada entre cims. Vora vermella: dia advers de 9 a 18 h. Neu: satèl·lit, ${diaCurt(DIES_SAT-1)}–avui; no és la del dia triat.</span>${satMal?' <b>No arriben les imatges del satèl·lit: no sé on hi ha neu.</b>':''}${avisRelleu()}${AVIS.provat&&(!avisFresc()||Object.keys(AVIS.ok).length<3)?' <b>Avisos oficials: no els puc comprovar.</b>':''}`;
 }
 
 /* ---- Neu: nova prevista (acumulada) i gruix mesurat a terra ---- */
@@ -2431,19 +2449,19 @@ function diaZona(L,d){
     return{r,l,al:z&&iso(dia(d))<=z.fins?+z.grau_perill_primari:0,av:!!av,n:DIES.concat(7).reduce((a,h)=>{const b=p.B[d*8+h];return a+(b&&b.T<=1?b.mm:0)},0)};
   }).filter(Boolean);
   if(!R.length)return null;
-  const N=R.length,md=f=>quant(R.map(f),.5),part=f=>R.filter(f).length/N,G=R.map(x=>x.r.g),T=md(x=>(x.r.t0+x.r.t1)/2);
+  const N=R.length,md=f=>quant(R.map(f),.5),part=f=>R.filter(f).length/N,G=R.map(x=>x.r.g),V=R.map(x=>x.r.vm).filter(x=>x!=null),T=md(x=>(x.r.t0+x.r.t1)/2);
   const l=part(x=>x.l==2)>=.5?2:part(x=>x.l==2)>=.1||part(x=>x.l>=1)>=.5?1:0,c=md(x=>x.r.c),f=md(x=>x.r.f);
-  return{l,g0:Math.min(...G),g1:Math.max(...G),n:Math.round(Math.max(...R.map(x=>x.n))),al:Math.max(...R.map(x=>x.al)),av:R.some(x=>x.av),
+  return{l,g0:Math.min(...G),g1:Math.max(...G),v0:V.length?Math.min(...V):null,v1:V.length?Math.max(...V):null,n:Math.round(Math.max(...R.map(x=>x.n))),al:Math.max(...R.map(x=>x.al)),av:R.some(x=>x.av),
     k:tipus({T,mm:md(x=>x.r.mm),v:f,n:1,c,st:part(x=>x.r.st)>=.2,fg:part(x=>x.r.fg)>=.5}),p:l*1000+md(x=>x.r.g)+c+f*100};
 }
 function franja(){
   const L=cimsZona(),el=$('franja'),R=DIES.map(d=>diaZona(L,d)),ok=R.filter(r=>r&&r.l<2).sort((a,b)=>a.p-b.p);
   el.hidden=!L.length;if(!L.length)return;
   const nom=S.sel&&S.det?esc(S.sel.n):L.length==1?esc(L[0].n):`Els ${L.length} cims${L[0].e>=1500?' alts':''} que es veuen`;
-  const html=`<p>${nom}, de 9 a 18 h. Vent: ràfegues en km/h. ❄: neu nova màxima.</p>`+DIES.map(d=>{
+  const html=`<p>${nom}, 9–18 h. Gran: vent; petit: ràfegues.</p>`+DIES.map(d=>{
     const r=R[d];if(!r)return`<button data-dj="${d}" class="buit" aria-pressed="${S.d==d}"><b>${d?curt(d):'avui'}</b><span>${d?'sense dades':'acabat'}</span></button>`;
-    const v=r.g1-r.g0<4?r.g1:r.g0+'–'+r.g1;
-    return`<button data-dj="${d}" class="q${r.l}${d>=3?' prov':''}" aria-pressed="${S.d==d}" aria-label="${nomDia(d)}: ${NOM[r.k]}, ràfegues ${v} km/h${r.n?`, fins a ${r.n} cm de neu nova`:''}, ${['bo','regular','dolent'][r.l]}${d>=3?', provisional':''}${r.al?`, allaus ${r.al}`:''}${r.av?', avís oficial':''}">${r==ok[0]?'<em>millor</em>':''}<b>${d?curt(d):'avui'}</b>${ic(r.k)}<span class="fv">${v}</span><span>${r.n?`❄${r.n} cm`:'&nbsp;'}</span>${r.al||r.av?`<span class="fs2">${r.al?`<i style="background:${GRAU[r.al][1]};color:${GRAU[r.al][2]}">▲${r.al}</i>`:''}${r.av?'<i class="avi">!</i>':''}</span>`:''}</button>`}).join('');
+    const de=(a,b)=>b==null?'?':b-a<4?b:a+'–'+b,v=de(r.g0,r.g1),vn=de(r.v0,r.v1);
+    return`<button data-dj="${d}" class="q${r.l}${d>=3?' prov':''}" aria-pressed="${S.d==d}" aria-label="${nomDia(d)}: ${NOM[r.k]}, vent ${vn} i ràfegues ${v} km/h${r.n?`, fins a ${r.n} cm de neu nova`:''}, ${['bo','regular','dolent'][r.l]}${d>=3?', provisional':''}${r.al?`, allaus ${r.al}`:''}${r.av?', avís oficial':''}">${r==ok[0]?'<em>millor</em>':''}<b>${d?curt(d):'avui'}</b>${ic(r.k)}<span class="fv">${vn}</span><span class="fw">${v}</span><span>${r.n?`❄${r.n} cm`:'&nbsp;'}</span>${r.al||r.av?`<span class="fs2">${r.al?`<i style="background:${GRAU[r.al][1]};color:${GRAU[r.al][2]}">▲${r.al}</i>`:''}${r.av?'<i class="avi">!</i>':''}</span>`:''}</button>`}).join('');
   if(html!=franja.h){franja.h=html;el.innerHTML=html}
 }
 function dibuixaCel(pos){
@@ -2623,7 +2641,7 @@ function pinta(){
   const i=S.d*8+S.h,pos=[],vis=map.getBounds().pad(.05);
   if(S.capa=='allaus')return pintaAllaus();
   if(mode50())return pinta50();
-  const CAB=S.capa=='tot'?[86,42]:S.capa=='pluja'?[88,36]:S.capa=='neu'?[64,34]:[66,36],cims=cimsVista(vis,...CAB),
+  const CAB=S.capa=='tot'?[100,42]:S.capa=='pluja'?[88,36]:S.capa=='neu'?[64,34]:S.capa=='vent'?[76,36]:[66,36],cims=cimsVista(vis,...CAB),
     amb=cims.filter(viuC).map(p=>({...p,B:CC[clauC(p)].B,N:CC[clauC(p)].N}));
   demanaCims(cims.filter(p=>!viuC(p)));
   if(S.capa=='neu')return pintaNeu(vis,amb);
@@ -2635,7 +2653,7 @@ function pinta(){
   for(const p of [...L0,...tria0]){
     const b=(p.B||DATA[p.n]||[])[i];
     if(!b||!vis.contains([p.lat,p.lon]))continue;
-    const q=map.latLngToContainerPoint([p.lat,p.lon]),w=S.capa=='tot'?86:S.capa=='pluja'?88:66,h=S.capa=='tot'?42:36;
+    const q=map.latLngToContainerPoint([p.lat,p.lon]),w=S.capa=='tot'?100:S.capa=='pluja'?88:S.capa=='vent'?76:66,h=S.capa=='tot'?42:36;
     if(pos.some(r=>Math.abs(r.x-q.x)<w&&Math.abs(r.y-q.y)<h))continue;
     pos.push(q);
     const m=L.marker([p.lat,p.lon],{icon:L.divIcon({className:'',html:ambNom(pin(b,p),p),iconSize:[0,0]}),title:'',alt:p.n,keyboard:true,riseOnHover:true}).addTo(capa);
@@ -2665,17 +2683,17 @@ function pintaAra(pos,vis){
   /* De més alta a més baixa: si no hi caben totes, guanyen les de muntanya */
   for(const p of OBS){
     if(!vis.contains([p.lat,p.lon]))continue;
-    const q=map.latLngToContainerPoint([p.lat,p.lon]),{T,g,mm,neu}=p.o;t=Math.max(t,+p.o.t);
+    const q=map.latLngToContainerPoint([p.lat,p.lon]),{T,g,v,mm,neu}=p.o;t=Math.max(t,+p.o.t);
     /* Mitja amplada segons el que hi ha escrit, perquè no s'encavalquin */
-    q.w=18+(g!=null?14:0)+(mm>=.5?24:0)+(prop&&neu>=1?15:0);if(prop)q.w=Math.max(q.w,42);
+    q.w=18+(g!=null?22:0)+(mm>=.5?24:0)+(prop&&neu>=1?15:0);if(prop)q.w=Math.max(q.w,42);
     if(pos.some(r=>Math.abs(r.x-q.x)<r.w+q.w&&Math.abs(r.y-q.y)<(prop?38:26)))continue;
     pos.push(q);const k=colorT(T),[,f,c]=esc1(g||0,CV);
-    const html=`<div class="pin" style="background:rgb(${k});color:${tinta(k)}">${gr(T)}${g!=null?`<b class="r" style="background:${f};color:${c}">${g}</b>`:''}${mm>=.5?`<b class="r nv">${num(mm)} mm</b>`:''}${prop&&neu>=1?`<b class="r" style="background:#fff;color:#182629">❄${Math.round(neu)}</b>`:''}</div>`;
+    const html=`<div class="pin" style="background:rgb(${k});color:${tinta(k)}">${gr(T)}${g!=null?`<b class="r" style="background:${f};color:${c}">${vr(v,g)}</b>`:''}${mm>=.5?`<b class="r nv">${num(mm)} mm</b>`:''}${prop&&neu>=1?`<b class="r" style="background:#fff;color:#182629">❄${Math.round(neu)}</b>`:''}</div>`;
     L.marker([p.lat,p.lon],{alt:p.n,riseOnHover:true,icon:L.divIcon({className:'',html:prop?ambNom(html,p):html,iconSize:[0,0]})}).addTo(capa)
-      .bindTooltip(`${esc(p.n)}, ${p.e} m<br>${num(T)} °C${g!=null?`, ràfega ${g} km/h`:''}${mm>=.1?`, ${num(mm)} mm en 4 h`:''}${neu>=1?`, ${Math.round(neu)} cm de neu a terra`:''}`,{direction:'top',offset:[0,-14]}).on('click',()=>tria({n:p.n,lat:p.lat,lon:p.lon,e:p.e}));
+      .bindTooltip(`${esc(p.n)}, ${p.e} m<br>${num(T)} °C${g!=null?`, ${v!=null?`vent ${v}, `:''}ràfega ${g} km/h`:''}${mm>=.1?`, ${num(mm)} mm en 4 h`:''}${neu>=1?`, ${Math.round(neu)} cm de neu a terra`:''}`,{direction:'top',offset:[0,-14]}).on('click',()=>tria({n:p.n,lat:p.lat,lon:p.lon,e:p.e}));
   }
   dibuixaGraus(pos);
-  $('avis').innerHTML=OBS.length?`<span class="lm"><span>Mesurat${t?' a les '+hhmm(new Date(t).getHours()+new Date(t).getMinutes()/60):''}</span><span><b class="r xr">45</b>ràfega km/h</span>${prop?'<span>❄ cm a terra</span>':''}<span><b class="r xp">mm</b>pluja en 4 h</span><span>sense requadre: estimat</span></span><span class="llarg">Estacions del Meteocat, només Catalunya: temperatura, ràfega màxima de les últimes 2 hores i pluja de les últimes 4. El color i els graus sense requadre són una estimació entre estacions segons l'altitud.</span>${escalaT()}${avisRelleu()}`:errOBS?'No he pogut llegir les estacions del Meteocat. Ho torno a provar quan recarreguis la pàgina.':'Llegint les estacions…';
+  $('avis').innerHTML=OBS.length?`<span class="lm"><span>Mesurat${t?' a les '+hhmm(new Date(t).getHours()+new Date(t).getMinutes()/60):''}</span><span><b class="r xr">25/45</b>vent/ràfega km/h</span>${prop?'<span>❄ cm a terra</span>':''}<span><b class="r xp">mm</b>pluja en 4 h</span><span>sense requadre: estimat</span></span><span class="llarg">Estacions del Meteocat, només Catalunya: temperatura, vent mitjà i ràfega màxima de les últimes 2 hores i pluja de les últimes 4. El color i els graus sense requadre són una estimació entre estacions segons l'altitud.</span>${escalaT()}${avisRelleu()}`:errOBS?'No he pogut llegir les estacions del Meteocat. Ho torno a provar quan recarreguis la pàgina.':'Llegint les estacions…';
 }
 map.on('moveend',()=>{pinta();if(!S.sel)llista()});
 map.on('click',e=>$('zona').classList.contains('obert')?tancaMenu():tria({n:'Punt del mapa',lat:+e.latlng.lat.toFixed(4),lon:+e.latlng.wrap().lng.toFixed(4)}));
@@ -2692,11 +2710,12 @@ async function api(u){
   if(!r.ok)throw new Error('HTTP '+r.status);
   return r.json();
 }
+try{localStorage.removeItem('tm-dades3');localStorage.removeItem('tm-cims')}catch{} /* versions antigues, sense vent mitjà */
 let QUAN={};
 const VIGENT=72e5,fresc=p=>DATA[p.n]&&Date.now()-(QUAN[p.n]||0)<VIGENT;
 async function carrega(){
   if(carregant)return;
-  const c=store.get('tm-dades3');
+  const c=store.get('tm-dades4');
   if(c&&c.day){
     const n=diesDe(c.day),tots=Object.entries(c.pts).filter(([k])=>Date.now()-c.quan[k]<MAXVELL);
     DATA=Object.fromEntries(tots.map(([k,B])=>[k,corre(B,n,8)]));QUAN={...c.quan};
@@ -2708,9 +2727,9 @@ async function carrega(){
   carregant=1;$('alerta').hidden=true;const N=23,G=[];for(let i=0;i<F.length;i+=N)G.push(F.slice(i,i+N));
   let fets=PTS.length-F.length;$('avis').textContent=`Consultant ${MODELS.length} models per a ${F.length} cims…`;
   const R=await Promise.allSettled(G.map(async g=>{
-    const r=await api(`${URLF}&hourly=temperature_2m,precipitation,weather_code,cloud_cover,wind_gusts_10m,wind_direction_10m&latitude=${g.map(p=>p.lat)}&longitude=${g.map(p=>p.lon)}&elevation=${g.map(p=>p.e)}`);
+    const r=await api(`${URLF}&hourly=temperature_2m,precipitation,weather_code,cloud_cover,wind_speed_10m,wind_gusts_10m,wind_direction_10m&latitude=${g.map(p=>p.lat)}&longitude=${g.map(p=>p.lon)}&elevation=${g.map(p=>p.e)}`);
     [].concat(r).forEach((x,i)=>{DATA[g[i].n]=agrega(x.hourly,g[i].e);QUAN[g[i].n]=Date.now()});
-    fets+=g.length;store.set('tm-dades3',{day:DAY0,pts:DATA,quan:QUAN});$('avis').textContent=`Carregats ${fets} de ${PTS.length} cims…`;pinta();
+    fets+=g.length;store.set('tm-dades4',{day:DAY0,pts:DATA,quan:QUAN});$('avis').textContent=`Carregats ${fets} de ${PTS.length} cims…`;pinta();
   }));
   edat();carregant=0;const mal=R.filter(x=>x.status=='rejected').map(x=>x.reason);
   if(!mal.length)return tot();
@@ -2761,7 +2780,7 @@ async function tria(p){
 
 /* ---- Més cims en apropar el mapa ---- */
 const ZCIM=9.5,MAXC=40,clauC=p=>p.lat+','+p.lon;
-let CC=(c=>c&&c.day==DAY0?c.pts:{})(store.get('tm-cims')),cimDem=false,cimMal='',cimEsp=[],cimT=0;
+let CC=(c=>c&&c.day==DAY0?c.pts:{})(store.get('tm-cims2')),cimDem=false,cimMal='',cimEsp=[],cimT=0;
 const viuC=p=>!!CC[clauC(p)]&&Date.now()-CC[clauC(p)].t<VIGENT;
 /* Els que caben al mapa sense tapar els llocs de sempre, per ordre d'importància */
 function cimsVista(vis,w,h){
@@ -2789,10 +2808,10 @@ async function baixaCims(F){
   if(!g.length){if(cimEsp.length>=60)cimT=setTimeout(pinta,6e4-(ara-cimEsp[0]));return}
   cimDem=true;cimMal='';g.forEach(()=>cimEsp.push(ara));
   try{
-    const r=[].concat(await api(`${URLF}&hourly=temperature_2m,precipitation,weather_code,cloud_cover,wind_gusts_10m,wind_direction_10m,snowfall&latitude=${g.map(p=>p.lat)}&longitude=${g.map(p=>p.lon)}&elevation=${g.map(p=>p.e)}`));
+    const r=[].concat(await api(`${URLF}&hourly=temperature_2m,precipitation,weather_code,cloud_cover,wind_speed_10m,wind_gusts_10m,wind_direction_10m,snowfall&latitude=${g.map(p=>p.lat)}&longitude=${g.map(p=>p.lon)}&elevation=${g.map(p=>p.e)}`));
     r.forEach((x,i)=>{CC[clauC(g[i])]={t:Date.now(),B:agrega(x.hourly,g[i].e),N:acumula(x.hourly)}});
     /* Al navegador només es desen els 80 més recents */
-    store.set('tm-cims',{day:DAY0,pts:Object.fromEntries(Object.entries(CC).sort((a,b)=>b[1].t-a[1].t).slice(0,80))});
+    store.set('tm-cims2',{day:DAY0,pts:Object.fromEntries(Object.entries(CC).sort((a,b)=>b[1].t-a[1].t).slice(0,80))});
     cimDem=false;
   }catch(e){
     cimMal=e instanceof Limit?'limit':'xarxa';
@@ -2841,7 +2860,7 @@ function perills(R){
   const {r,jo}=R,v=esc1(r.g,CV),G=GRAU[R.grau];
   const prec=jo.cm>=1?[`${jo.cm} cm`,'#1c62b0','de neu nova al cim']:r.mm>=.3?[`${Math.round(r.mm*10)/10} mm`.replace('.',','),'#1c62b0',r.t1<=1?'de neu al cim':'de pluja al cim']:r.v/r.n>=.3?['Possible','#1c62b0',`${r.v} de ${r.n} models en donen`]:['Gens','#2e7d32','ni pluja ni neu al cim'];
   return{
-    vent:{t:'Ràfega al cim',v:`${r.g} km/h`,f:v[1],c:v[2],n:R.vent!==jo?`al radi, ${R.falta?'almenys':'fins a'} ${R.vent.r.g}: ${esc(R.vent.q.n)}`:R.falta?'falten cims del voltant':R.amb.length?'és el més ventós del radi':'cap altre cim al radi'},
+    vent:{t:'Vent mitjà / ràfega màxima',v:`${r.vm??'?'} / ${r.g} km/h`,f:v[1],c:v[2],n:R.vent!==jo?`al radi, ràfega ${R.falta?'almenys':'fins a'} ${R.vent.r.g}: ${esc(R.vent.q.n)}`:R.falta?'falten cims del voltant':R.amb.length?'és el més ventós del radi':'cap altre cim al radi'},
     fred:{t:'Sensació mínima',v:`${Math.round(r.s)} °C`.replace('-','−'),f:r.s<=-15?'#4b3a9c':r.s<0?'#1c62b0':'#2e7d32',c:'#fff',n:`temperatura ${T2(r)}`},
     neu:{t:'Pluja o neu',v:prec[0],f:prec[1],c:'#fff',n:prec[2]+(R.neu>=1&&R.neu>(jo.cm||0)?`; al radi, fins a ${R.neu} cm`:'')+(R.plou&&prec[0]=='Gens'?'; en algun cim del radi sí que n’hi pot haver':'')},
     allaus:R.grau?{t:'Allaus al radi',v:`Grau ${R.grau}`,f:G[1],c:G[2],n:G[0].toLowerCase()+(R.senseB?'; el butlletí no ho cobreix tot (lloc o hores)':', per sobre de 1.600 m')}
@@ -2856,7 +2875,7 @@ function avis50(R){
   /* La previsió és del lloc triat, encara que el mapa (o el botó «on soc») se n'hagi anat a un altre lloc */
   const fora=!map.getBounds().contains([R.p.lat,R.p.lon]);
   return`<div class="cap50"><b>${esc(R.p.n)} (${R.p.e.toLocaleString('ca')} m), ${RADI} km al voltant</b>${triaHores(true)}</div>${fora?`<div class="fora"><b>La previsió és d'un lloc que no es veu al mapa, a ${Math.round(km(R.p,{lat:map.getCenter().lat,lon:map.getCenter().lng}))} km del centre.</b> Toca el mapa per tenir la d'aquí. <button class="b2" data-a="veure">Mostra'l</button></div>`:''}<div class="gran">${quanF(R.ix)}.</div>
-    <div class="chips">${xipsAvisos(R.p,R.ix)}${ch(P.vent,'Ràfega '+R.r.g)}${ch(P.fred,'Sensació '+P.fred.v)}${ch(P.neu,R.jo.cm>=1?'Neu '+P.neu.v:R.r.mm>=.3?P.neu.v:R.r.v/R.r.n>=.3?(R.r.t1<=1?'Pot nevar':'Pot ploure'):'Sec')}${ch(P.allaus,'Allaus '+(R.grau||(R.senseB?'?':'—')))}${R.tempesta?ch(P.temp,'Tempesta'):''}${R.r.fg?ch(P.boira,'Boira'):''}</div>
+    <div class="chips">${xipsAvisos(R.p,R.ix)}${ch(P.vent,`Vent ${R.r.vm??'?'}, ràfega ${R.r.g}`)}${ch(P.fred,'Sensació '+P.fred.v)}${ch(P.neu,R.jo.cm>=1?'Neu '+P.neu.v:R.r.mm>=.3?P.neu.v:R.r.v/R.r.n>=.3?(R.r.t1<=1?'Pot nevar':'Pot ploure'):'Sec')}${ch(P.allaus,'Allaus '+(R.grau||(R.senseB?'?':'—')))}${R.tempesta?ch(P.temp,'Tempesta'):''}${R.r.fg?ch(P.boira,'Boira'):''}</div>
     ${faltaRadi(R)}<div class="gran">${hiHaVent()?escala():''}</div>`;
 }
 function panel50(R){
@@ -2869,9 +2888,9 @@ function panel50(R){
   ${seccioAvisos(p)}
   ${R.falta?`<p>${faltaRadi(R)}</p>`:''}
   <div class="rajoles">${Object.values(P).map(rj).join('')}
-  ${calma?`<button class="rj ample" data-p="${TOTS.indexOf(calma.q)}" style="background:${['#2e7d32','#8a5a00','#b3161b','#47606b'][calma.r.q]}">${R.falta?`El més tranquil dels ${R.amb.length} cims que tinc`:calma.r.l>=2?'Tot el radi és advers. El menys dolent':'El més tranquil del radi'}<b>${esc(calma.q.n)}, ${calma.r.g} km/h</b>${EST[calma.r.q]}. ${calma.q.e} m, a ${Math.round(km(p,calma.q))} km. Toca per veure'l.</button>`:''}</div>
+  ${calma?`<button class="rj ample" data-p="${TOTS.indexOf(calma.q)}" style="background:${['#2e7d32','#8a5a00','#b3161b','#47606b'][calma.r.q]}">${R.falta?`El més tranquil dels ${R.amb.length} cims que tinc`:calma.r.l>=2?'Tot el radi és advers. El menys dolent':'El més tranquil del radi'}<b>${esc(calma.q.n)}, ${calma.r.vm??'?'} / ${calma.r.g} km/h</b>${EST[calma.r.q]}. ${calma.q.e} m, a ${Math.round(km(p,calma.q))} km. Toca per veure'l.</button>`:''}</div>
   <p class="mut">${R.falta?'':R.amb.length?`Radi: ${R.amb.length} ${R.amb.length>1?'cims comparats':'cim comparat'}.`:`No tinc cap cim a menys de ${RADI} km per comparar.`}</p>
-  <div><h3>Ràfega al cim, cada 3 hores (km/h)</h3><div class="barres">${ix.map(i=>{const b=B[i];if(!b)return'<div></div>';const c=esc1(b.g,CV);return`<div><i style="height:${Math.round(18+(b.g||0)*.7)}px;background:${c[1]};color:${c[2]}">${b.g??'?'}</i>${ic(tipus(b,esNit(p,i>>3,i%8)))}<b>${gr(b.T)}</b><span class="mut">${i%8*3} h</span></div>`}).join('')}</div></div>
+  <div><h3>Ràfega i, a sota, vent mitjà, cada 3 hores (km/h)</h3><div class="barres">${ix.map(i=>{const b=B[i];if(!b)return'<div></div>';const c=esc1(b.g,CV);return`<div><i style="height:${Math.round(18+(b.g||0)*.7)}px;background:${c[1]};color:${c[2]}">${b.g??'?'}</i><b>${b.vm??'–'}</b>${ic(tipus(b,esNit(p,i>>3,i%8)))}<span>${gr(b.T)}</span><span class="mut">${i%8*3} h</span></div>`}).join('')}</div></div>
   </div>`;
 }
 /* Al mapa: el cercle i, a cada cim, el pitjor de la finestra */
@@ -2884,13 +2903,13 @@ function pinta50(){
   const llista=[...new Set([R.jo,R.calma,...[...R.amb].sort((a,b)=>b.r.l-a.r.l||b.r.g-a.r.g)].filter(Boolean))],pos=[];
   for(const x of llista){
     const q=map.latLngToContainerPoint([x.q.lat,x.q.lon]),sel=x===R.jo;
-    if(pos.some(o=>Math.abs(o.x-q.x)<64&&Math.abs(o.y-q.y)<(x.cm>=1?70:56)))continue;
+    if(pos.some(o=>Math.abs(o.x-q.x)<72&&Math.abs(o.y-q.y)<(x.cm>=1?70:56)))continue;
     pos.push(q);const g=grauD(x.q),col=esc1(x.r.g,CV);
-    const html=`<div class="pin tot v${x.r.q}${sel?' sel':''}${x===R.calma?' calma':''}"><span>${ic(x.r.k)}${gr(x.r.t0)}</span><span>${x.w!=null?flt(x.w,9):''}<b class="r" style="background:${col[1]};color:${col[2]}">${x.r.g}</b></span>${x.cm>=1?`<span class="nv">${x.cm} cm</span>`:''}${g?`<i style="background:${GRAU[g][1]};color:${GRAU[g][2]}">▲${g}</i>`:''}${badgeAv(x.q,S.d)}<em class="nom">${esc(x.q.n)}</em></div>`;
+    const html=`<div class="pin tot v${x.r.q}${sel?' sel':''}${x===R.calma?' calma':''}"><span>${ic(x.r.k)}${gr(x.r.t0)}</span><span>${x.w!=null?flt(x.w,9):''}<b class="r" style="background:${col[1]};color:${col[2]}">${vr(x.r.vm,x.r.g)}</b></span>${x.cm>=1?`<span class="nv">${x.cm} cm</span>`:''}${g?`<i style="background:${GRAU[g][1]};color:${GRAU[g][2]}">▲${g}</i>`:''}${badgeAv(x.q,S.d)}<em class="nom">${esc(x.q.n)}</em></div>`;
     L.marker([x.q.lat,x.q.lon],{icon:L.divIcon({className:'',html,iconSize:[0,0]}),alt:x.q.n,riseOnHover:true,zIndexOffset:sel?1000:0}).addTo(capa)
       .bindTooltip(`${esc(x.q.n)}, ${x.q.e} m<br>${EST[x.r.q]}`,{direction:'top',offset:[0,-28]}).on('click',()=>{if(!sel)tria(x.q)});
   }
-  if(carregant!=1)$('avis').innerHTML=(S.det?.vell?`<b>Dades de fa ${horesDe(S.det.t)} h: no les facis servir per decidir.</b> `:'')+avis50(R);
+  $('avis').innerHTML=(S.det?.vell?`<b>Dades de fa ${horesDe(S.det.t)} h: no les facis servir per decidir.</b> `:'')+avis50(R);
   const v=$('v50');if(v)v.innerHTML=panel50(R);
 }
 
@@ -2900,7 +2919,7 @@ function llista(){
   $('titol').textContent='On farà més bo '+nomDia(S.d);
   $('sub').textContent='De 9 a 18 h, entre els cims que es veuen al mapa.'+(hora?` Dades de les ${hhmm(new Date(hora).getHours()+new Date(hora).getMinutes()/60)}.`:'');
   const b=map.getBounds(),prop=map.getZoom()>=ZCIM,R=TOTS.map((p,i)=>{const B=p.cim?prop&&viuC(p)&&CC[clauC(p)].B:DATA[p.n];return{p,i,r:B&&resum(B,S.d,p)}}).filter(x=>x.r&&b.contains([x.p.lat,x.p.lon])).sort((a,c)=>a.r.p-c.r.p).slice(0,8);
-  $('llista').innerHTML=R.length?R.map(({p,i,r})=>`<li><button data-p="${i}">${ic(r.k)}<span><b>${esc(p.n)}</b><span class="mut">${p.e} m, ${T2(r)}, ràfegues ${r.g} km/h</span></span><span class="est e${r.q}">${EST[r.q]}</span></button></li>`).join(''):`<li class="mut">${S.d==0&&new Date().getHours()>=18?"El dia ja s'ha acabat. Tria demà o un altre dia.":carregant?'Carregant…':'Cap cim de la llista en aquesta part del mapa. Allunya el mapa o toca un punt qualsevol.'}</li>`;
+  $('llista').innerHTML=R.length?R.map(({p,i,r})=>`<li><button data-p="${i}">${ic(r.k)}<span><b>${esc(p.n)}</b><span class="mut">${p.e} m, ${T2(r)}, vent ${r.vm??'?'}, ràfegues ${r.g} km/h</span></span><span class="est e${r.q}">${EST[r.q]}</span></button></li>`).join(''):`<li class="mut">${S.d==0&&new Date().getHours()>=18?"El dia ja s'ha acabat. Tria demà o un altre dia.":carregant?'Carregant…':'Cap cim de la llista en aquesta part del mapa. Allunya el mapa o toca un punt qualsevol.'}</li>`;
 }
 function acord(d){
   const {h}=S.det,f=[],t=[];
@@ -2919,19 +2938,19 @@ function detall(){
   ${S.det.vell?`<p class="noho"><b>Dades de fa ${horesDe(S.det.t)} h: poden haver canviat, no les facis servir per decidir.</b> ${S.det.vell}</p>`:''}
   <div id="v50">${panel50(resum50())}</div>
   ${r?`<div class="veredicte e${r.q}"><strong>${VER[r.q]} ${nomDia(S.d)}, de 9 a 18 h</strong><ul>${(r.m.length?r.m:['Sense pluja, vent fort ni fred intens de 9 a 18 h.']).map(x=>`<li>${x}</li>`).join('')}<li>${acord(S.d)}</li>${S.d>=3?`<li>Falten ${S.d} dies i el vent encara pot canviar: torna-ho a mirar la vigília.</li>`:''}${e>2600?'<li>A dalt hi pot bufar més del previst: no hi ha estacions que ho comprovin a tanta altitud.</li>':''}</ul></div>`:'<p>El dia ja s\'ha acabat. Tria demà per veure\'n la valoració.</p>'}
-  ${es?`<div><h3>Mesurat ara a prop</h3><p>${esc(es.o.n)}, a ${es.o.e} m${es.k<1?'':` i a ${Math.round(es.k)} km d'aquí`}: <b>${gr(es.o.o.T)}</b>${es.o.o.g!=null?`, ràfegues de <b>${es.o.o.g} km/h</b> les últimes 2 hores`:''}${es.o.o.neu>0?`, <b>${Math.round(es.o.o.neu)} cm</b> de neu a terra`:''}. <span class="mut">Meteocat, ${hhmm(es.o.o.t.getHours()+es.o.o.t.getMinutes()/60)} h.</span></p></div>`:''}
+  ${es?`<div><h3>Mesurat ara a prop</h3><p>${esc(es.o.n)}, a ${es.o.e} m${es.k<1?'':` i a ${Math.round(es.k)} km d'aquí`}: <b>${gr(es.o.o.T)}</b>${es.o.o.g!=null?`, ${es.o.o.v!=null?`vent de <b>${es.o.o.v}</b> i `:''}ràfegues de <b>${es.o.o.g} km/h</b> les últimes 2 hores`:''}${es.o.o.neu>0?`, <b>${Math.round(es.o.o.neu)} cm</b> de neu a terra`:''}. <span class="mut">Meteocat, ${hhmm(es.o.o.t.getHours()+es.o.o.t.getMinutes()/60)} h.</span></p></div>`:''}
   ${za?`<div><h3>Perill d'allaus</h3><p><span class="grau" style="background:${GRAU[+za.grau_perill_primari][1]};color:${GRAU[+za.grau_perill_primari][2]}">${+za.grau_perill_primari} ${GRAU[+za.grau_perill_primari][0].toLowerCase()}</span> ${esc(za.nom_zona)}, vàlid fins al ${+za.fins.slice(8)}. ${/damunt|sota|resta/.test(za.perill_text||'')?esc(za.perill_text.trim()):''}</p>${(za.problems||[]).length?`<p>Què ho causa: ${esc(za.problems.map(x=>x.tipus_situacio).join(', ').toLowerCase())}.</p>`:''}<details><summary>Llegeix el butlletí</summary><p>${esc(za.text_estat_mantell||'')}</p><p>${esc(za.text_distribucio||'')}</p><p>${esc(za.text_tendencia||'')}</p><p class="mut">Font: ICGC.</p></details></div>`:''}
-  <div><h3>Hora a hora, ${nomDia(S.d)}</h3><div class="franges">${[...Array(8)].map((_,i)=>{const b=B[S.d*8+i];return b?`<div class="${i==S.h?'ara':''}"><span class="mut">${i*3} h</span>${ic(tipus(b,esNit(p,S.d,i)))}<b>${gr(b.T)}</b><span>${b.v?(b.mm<.3?'&lt;0,3':b.mm<10?b.mm.toFixed(1).replace('.',','):Math.round(b.mm)):'sec'}</span><span class="mut">${b.v?b.v+'/'+b.n:'&nbsp;'}</span><span style="display:flex;align-items:center">${flt(b.w,14)}${b.g??'?'}</span></div>`:'<div></div>'}).join('')}</div>
-  <p class="mut" style="margin-top:6px">Per franja de 3 hores: temperatura, pluja o neu en mm (1 mm és cosa d'1 cm de neu), models que en donen i ràfega prudent en km/h.</p></div>
+  <div><h3>Hora a hora, ${nomDia(S.d)}</h3><div class="franges">${[...Array(8)].map((_,i)=>{const b=B[S.d*8+i];return b?`<div class="${i==S.h?'ara':''}"><span class="mut">${i*3} h</span>${ic(tipus(b,esNit(p,S.d,i)))}<b>${gr(b.T)}</b><span>${b.v?(b.mm<.3?'&lt;0,3':b.mm<10?b.mm.toFixed(1).replace('.',','):Math.round(b.mm)):'sec'}</span><span class="mut">${b.v?b.v+'/'+b.n:'&nbsp;'}</span><span style="display:flex;align-items:center;gap:2px">${flt(b.w,12)}<b style="font-size:14px">${b.vm??'–'}</b></span><span>${b.g??'?'}</span></div>`:'<div></div>'}).join('')}</div>
+  <p class="mut" style="margin-top:6px">Per franja de 3 hores: temperatura, pluja o neu en mm (1 mm és cosa d'1 cm de neu), models que en donen, vent mitjà (amb la fletxa) i, a sota, ràfega prudent en km/h.</p></div>
   <div><h3>Neu nova acumulada des d'avui</h3><div class="franges" style="grid-template-columns:repeat(7,minmax(0,1fr))">${((ac)=>[...Array(7)].map((_,d)=>{const v=ac[d*8+7];return v?`<div class="${d==S.d?'ara':''}"><span class="mut">${curt(d)}</span><b>${v[0]} cm</b><span class="mut">${v[1]}–${v[2]}</span></div>`:'<div></div>'}).join(''))(acumula(h))}</div>
   <p class="mut" style="margin-top:6px">Al final de cada dia: valor del mig i, a sota, el marge entre models.</p></div>
-  <div><h3>Els pròxims dies, de 9 a 18 h</h3><div class="setmana">${[...Array(7)].map((_,d)=>{const x=resum(B,d,{...p,e});return x?`<button data-d="${d}" aria-pressed="${d==S.d}"><b>${curt(d)}</b>${ic(x.k)}<span>${T2(x)}</span><span class="mut">${x.g} km/h</span><span class="est e${x.q}">${EST[x.q]}</span></button>`:''}).join('')}</div></div>
-  <div><h3>Què diu cada model, ${nomDia(S.d)}</h3><div class="scroll"><table><thead><tr><th>De 9 a 18 h</th><th>Cel</th><th>Temp.</th><th>Pluja o neu</th><th>Ràfega</th></tr></thead><tbody>${MODELS.map(([id,n,s])=>{
+  <div><h3>Els pròxims dies, de 9 a 18 h (vent/ràfega en km/h)</h3><div class="setmana">${[...Array(7)].map((_,d)=>{const x=resum(B,d,{...p,e});return x?`<button data-d="${d}" aria-pressed="${d==S.d}"><b>${curt(d)}</b>${ic(x.k)}<span>${T2(x)}</span><span class="mut">${vr(x.vm,x.g)}</span><span class="est e${x.q}">${EST[x.q]}</span></button>`:''}).join('')}</div></div>
+  <div><h3>Què diu cada model, ${nomDia(S.d)}</h3><div class="scroll"><table><thead><tr><th>De 9 a 18 h</th><th>Cel</th><th>Temp.</th><th>Pluja o neu</th><th>Vent/ràfega, km/h</th></tr></thead><tbody>${MODELS.map(([id,n,s])=>{
     const m=[3,4,5].map(i=>perModel(h,id,S.d*8+i)).filter(Boolean),nom=`<td><b>${n}</b><br><span class="mut">${s}</span></td>`;
     if(!m.length)return`<tr>${nom}<td colspan="4" class="mut">no arriba a aquest dia</td></tr>`;
     const mm=m.reduce((q,x)=>q+x.mm,0),T=m.map(x=>x.T),pl=m.some(x=>x.mm>=.3);
-    return`<tr>${nom}<td>${ic(tipus({T:mitj(T),mm,v:pl?1:0,n:1,c:mitj(m.map(x=>x.c??50)),st:m.some(x=>x.st),fg:m.filter(x=>x.fg).length>1}))}</td><td>${T2({t0:Math.min(...T),t1:Math.max(...T)})}</td><td>${mm<.3?'sec':mm.toFixed(mm<10?1:0).replace('.',',')+' mm'}</td><td>${Math.round(Math.max(...m.map(x=>x.g||0)))} km/h</td></tr>`}).join('')}
-    ${r?`<tr class="cons"><td>Conjunt, amb el marge de seguretat del vent</td><td>${ic(r.k)}</td><td>${T2(r)}</td><td>${r.mm<.3?'sec':r.mm.toFixed(r.mm<10?1:0).replace('.',',')+' mm'}</td><td>${r.g} km/h</td></tr>`:''}</tbody></table></div></div>
+    return`<tr>${nom}<td>${ic(tipus({T:mitj(T),mm,v:pl?1:0,n:1,c:mitj(m.map(x=>x.c??50)),st:m.some(x=>x.st),fg:m.filter(x=>x.fg).length>1}))}</td><td>${T2({t0:Math.min(...T),t1:Math.max(...T)})}</td><td>${mm<.3?'sec':mm.toFixed(mm<10?1:0).replace('.',',')+' mm'}</td><td>${(a=>a.length?Math.round(mitj(a)):'–')(m.map(x=>x.vm).filter(x=>x!=null))} / ${Math.round(Math.max(...m.map(x=>x.g||0)))}</td></tr>`}).join('')}
+    ${r?`<tr class="cons"><td>Conjunt, amb el marge de seguretat del vent</td><td>${ic(r.k)}</td><td>${T2(r)}</td><td>${r.mm<.3?'sec':r.mm.toFixed(r.mm<10?1:0).replace('.',',')+' mm'}</td><td>${r.vm??'–'} / ${r.g}</td></tr>`:''}</tbody></table></div></div>
   <div><h3>Contrasta-ho amb</h3><p class="enl">${[['Windy','https://www.windy.com/'+ll],['Meteoblue',`https://www.meteoblue.com/ca/weather/week/${Math.abs(p.lat)}${p.lat<0?'S':'N'}${Math.abs(p.lon)}${p.lon<0?'W':'E'}`],['Meteocat Pirineu','https://www.meteo.cat/prediccio/pirineu'],['AEMET muntanya','https://www.aemet.es/es/eltiempo/prediccion/montana'],['Météo-France Pirineu','https://meteofrance.com/meteo-montagne/pyrenees'],['Allaus, ICGC','https://bpa.icgc.cat/']].map(([n,u])=>`<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join('')}</p></div>`;
 }
 function favorits(){const f=store.get('tm-fav')||[];$('fav').innerHTML=f.map((x,i)=>`<button class="b2" data-f="${i}">${esc(x.n)}</button>`).join('')}
@@ -2951,16 +2970,16 @@ function filCol(d,h){
   if(p){
     if(b){
       const g=esc1(b.g||0,CV),m=b.v?esc1(b.mm,CP):null;
-      x+=filAvis(p,i)+`<span class="fi">${ic(tipus(b,nit))}</span><span class="ft">${gr(b.T)}</span><span class="fs">${gr(sensacio(b.T,b.g))}</span><span class="fr"${m?` style="background:${m[1]};color:${m[2]}"`:''}>${m?(b.mm<.3?'&lt;0,3':b.mm<10?b.mm.toFixed(1).replace('.',','):Math.round(b.mm)):''}</span><span class="fg" style="background:${g[1]};color:${g[2]}">${b.g??'?'}</span><span class="fd">${flt(b.w,12)}</span>`;
-    }else x+=['fa','fi','ft','fs','fr','fg','fd'].map(c=>`<span class="${c}">${c=='ft'?'·':''}</span>`).join('');
+      x+=filAvis(p,i)+`<span class="fi">${ic(tipus(b,nit))}</span><span class="ft">${gr(b.T)}</span><span class="fs">${gr(sensacio(b.T,b.g))}</span><span class="fr"${m?` style="background:${m[1]};color:${m[2]}"`:''}>${m?(b.mm<.3?'&lt;0,3':b.mm<10?b.mm.toFixed(1).replace('.',','):Math.round(b.mm)):''}</span><span class="fm">${b.vm??'–'}</span><span class="fg" style="background:${g[1]};color:${g[2]}">${b.g??'?'}</span><span class="fd">${flt(b.w,12)}</span>`;
+    }else x+=['fa','fi','ft','fs','fr','fm','fg','fd'].map(c=>`<span class="${c}">${c=='ft'?'·':''}</span>`).join('');
   }
-  return`<button data-t="${i}" class="${nit?'nit':''}${passat?' passat':''}" aria-pressed="${i==S.d*8+S.h}" aria-label="${curt(d)}, ${h*3} h${b?`, ${Math.round(b.T)} graus, ràfega ${b.g??'desconeguda'}`:''}">${x}</button>`;
+  return`<button data-t="${i}" class="${nit?'nit':''}${passat?' passat':''}" aria-pressed="${i==S.d*8+S.h}" aria-label="${curt(d)}, ${h*3} h${b?`, ${Math.round(b.T)} graus, vent ${b.vm??'desconegut'}, ràfega ${b.g??'desconeguda'}`:''}">${x}</button>`;
 }
 function fil(){
   const F=$('fil'),x=F.scrollLeft,ple=!!S.sel;
   F.innerHTML=[...Array(7)].map((_,d)=>`<div class="dj${ple?' ple':''}"><b>${d==0?'Avui, '+curt(0):d==1?'Demà, '+curt(1):fmt(d,{weekday:'long',day:'numeric'})}</b><div class="hh">${[...Array(8)].map((_,h)=>filCol(d,h)).join('')}</div></div>`).join('');
   $('etq').className=ple?'ple':'';
-  $('etq').innerHTML=`<button id="play" aria-label="${joc?'Atura':'Reprodueix les hores'}"><svg viewBox="0 0 20 20" width="20" height="20"><path d="${joc?'M4 3h4v14H4zM12 3h4v14h-4z':'M5 2l12 8-12 8z'}" fill="currentColor"/></svg></button>`+(ple?[['fa','avís'],['fi',''],['ft','°C'],['fs','sens.'],['fr','mm'],['fg','km/h'],['fd','vent']].map(([c,t])=>`<span class="${c}">${t}</span>`).join(''):'');
+  $('etq').innerHTML=`<button id="play" aria-label="${joc?'Atura':'Reprodueix les hores'}"><svg viewBox="0 0 20 20" width="20" height="20"><path d="${joc?'M4 3h4v14H4zM12 3h4v14h-4z':'M5 2l12 8-12 8z'}" fill="currentColor"/></svg></button>`+(ple?[['fa','avís'],['fi',''],['ft','°C'],['fs','sens.'],['fr','mm'],['fm','vent'],['fg','ràfega'],['fd','']].map(([c,t])=>`<span class="${c}">${t}</span>`).join(''):'');
   F.scrollLeft=x;
   const b=F.querySelector('[aria-pressed=true]'),i=S.d*8+S.h;
   /* Només es mou sol quan canvia l'hora triada i ha quedat fora de la vista */
