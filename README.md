@@ -8,7 +8,7 @@ El color del vent és progressiu i surt de les ràfegues als cims, i la capa «N
 
 És només per a muntanya: no hi ha pobles ni ciutats. En apropar el mapa hi surten més cims del Pirineu i Catalunya, © col·laboradors d’OpenStreetMap, sota llicència [ODbL](https://opendatacommons.org/licenses/odbl/).
 
-En triar un cim es dibuixa un radi de 50 km amb el pitjor de les pròximes 12 o 24 hores, els perills en colors i el cim més tranquil del voltant. No hi ha radar ni llamps en directe.
+En triar un cim es dibuixa un radi de 25 km amb el pitjor de les pròximes 12 o 24 hores, els perills en colors i el cim més tranquil del voltant. No hi ha radar ni llamps en directe.
 
 Les capes de temperatura i neu pinten el terreny segons l’altitud a partir del valor que els models donen als cims (estimació no comprovada amb estacions). El relleu ve de [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/): dades EU-DEM (Copernicus, finançat per la Unió Europea), ETOPO1 (NOAA), i GMTED2010 i SRTM (USGS).
 

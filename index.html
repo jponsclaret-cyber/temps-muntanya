@@ -56,7 +56,7 @@ a{color:inherit;text-underline-offset:3px}
 .pin{position:relative;display:flex;align-items:center;gap:3px;width:max-content;transform:translate(-50%,-50%);padding:1px 5px;border-radius:4px;font:700 12px/1.3 var(--t);box-shadow:0 0 0 1px #fff,0 1px 3px #0006;white-space:nowrap}
 .pin::after{content:"";position:absolute;inset:-9px}
 .pin b.r{border-radius:2px;padding:0 2px}
-/* Vista de 50 km al voltant del cim triat */
+/* Cercle al voltant del cim triat */
 .radi{stroke:#fff;filter:drop-shadow(0 0 2px #000);pointer-events:none}
 .pin .nv{justify-content:center;background:#1c62b0;color:#fff;border-radius:2px;padding:0 3px;font-size:10px}
 .pin.calma{outline:3px solid #2e7d32;outline-offset:2px}
@@ -296,7 +296,7 @@ details ul{margin:0;padding-left:18px}
       <li>De 3 dies endavant no surt mai «favorable», només «provisional», perquè a aquesta distància el vent encara falla.</li>
       <li>Capa «Tot»: dibuix del cel i temperatura de l'hora triada; el blanc és la neu que hi ha ara a terra segons el satèl·lit, no la del dia triat. El vent només surt quan les ràfegues passen de 40 km/h. Vora vermella: dia advers de 9 a 18 h. Els dibuixos solts són els del cim més proper, a menys de 40 km. Si dos cims s'encavalquen, es veu el que té pitjor veredicte. El triangle és el grau d'allaus del butlletí vigent.</li>
       <li>Franja dels 7 dies: resumeix els cims de 1.500 m o més que es veuen al mapa (o el que has triat). Vermell: la meitat o més tenen mal temps. Taronja: en té almenys un de cada 10, o la meitat demanen precaució. Compta pluja, neu, ràfegues, tempesta, boira, avisos oficials i sensació de −15 °C o menys; <b>les allaus no canvien el color</b>, surten a part amb el triangle mentre el butlletí és vigent. Ratllada: a partir de 3 dies, provisional.</li>
-      <li>En triar un cim (o qualsevol punt) surt el cercle de 50 km amb el pitjor de les 12 o 24 h des de l'hora triada a baix, i es comparen fins a 24 cims del voltant. No hi ha radar ni llamps en directe.</li>
+      <li>En triar un cim (o qualsevol punt) surt el cercle de 25 km de radi amb el pitjor de les 12 o 24 h des de l'hora triada a baix, i es comparen fins a 24 cims del voltant. No hi ha radar ni llamps en directe.</li>
       <li>Si apropes el mapa hi surten més cims; de molt a prop, amb el nom. La neu a terra mesurada i les allaus no canvien.</li>
       <li>Color del vent a «Cims»: és la mateixa ràfega prudent dels números, estesa al voltant de cada cim; entre cims és una estimació i lluny de qualsevol cim no es pinta. A «1.500 m» i «3.000 m» és vent mitjà, no ràfegues, del model alemany ICON, amb dades cada 60 km (cada 150 km lluny del Pirineu i Catalunya), i no s'ha comprovat amb cap estació.</li>
       <li>Neu: «nova prevista» suma la que donen els models des d'avui a les 0 h; no compta la que el vent mou ni la que es fon. «A terra ara» pinta on el satèl·lit ha vist neu; les xifres són mesures de les estacions del Meteocat. No substitueix el butlletí d'allaus.</li>
@@ -1805,6 +1805,8 @@ const DAY0=iso(avui),fmt=(d,o)=>new Intl.DateTimeFormat('ca',o).format(dia(d));
 const nomDia=d=>d==0?'avui':d==1?'demà':fmt(d,{weekday:'long',day:'numeric'});
 const curt=d=>fmt(d,{weekday:'short'}).replace('.','')+' '+dia(d).getDate();
 
+/* Radi, en km, del cercle al voltant del lloc triat: mapa, cims comparats i avisos */
+const RADI=25;
 const S={hores:12,capa:'tot',zona:'Pirineu',d:new Date().getHours()<15?0:1,h:4,sel:null,det:null};
 let DATA={},hora=null,carregant=0;
 
@@ -2018,7 +2020,7 @@ function badgeAv(p,d){
 }
 const xipAv=(f,c,t)=>`<span style="background:${f};color:${c}">${t}</span>`;
 function xipsAvisos(p,ix){
-  const A=avisosA(p.lat,p.lon,50,tIx(ix[0]),finsIx(ix)),T=perNivell(A.L);
+  const A=avisosA(p.lat,p.lon,RADI,tIx(ix[0]),finsIx(ix)),T=perNivell(A.L);
   const x=T.map(([t,n])=>xipAv(NIV_AV[n][1],NIV_AV[n][2],`⚠ Avís ${NIV_AV[n][0]}: ${tipAv(t)[0].toLowerCase()}`));
   if(A.fora)x.push(xipAv('#565c66','#fff','Avisos: aquí no ho sé'));
   else if(A.falta)x.push(xipAv('#565c66','#fff','Avisos: no ho sé'));
@@ -2027,7 +2029,7 @@ function xipsAvisos(p,ix){
 }
 const quanAv=t=>{const x=new Date(t);return`${new Intl.DateTimeFormat('ca',{weekday:'short',day:'numeric'}).format(x).replace('.','')}, ${hhmm(x.getHours()+x.getMinutes()/60)}`};
 function seccioAvisos(p){
-  const A=avisosA(p.lat,p.lon,50),G=new Map();
+  const A=avisosA(p.lat,p.lon,RADI),G=new Map();
   for(const w of A.L){
     const k=[w.pais,w.tip,w.niv,w.inici,w.fi,w.emes].join('|'),g=G.get(k);
     if(g){g.zones.set(w.z.nom,Math.min(w.d,g.zones.get(w.z.nom)??Infinity));g.d=Math.min(g.d,w.d);g.textos.add(w.text)}else G.set(k,{...w,zones:new Map([[w.z.nom,w.d]]),textos:new Set([w.text])});
@@ -2037,7 +2039,7 @@ function seccioAvisos(p){
     <span>${(([cim,volt])=>(cim.length?`Al cim (${esc(cim.join(', '))})${volt.length?` i al voltant: ${esc(volt.join(', '))}`:''}`:`A ${Math.round(w.d)} km: ${esc(volt.join(', '))}`))([1,0].map(c=>[...w.zones].filter(([,d])=>(d<=3)==!!c).map(([n])=>n)))}. De ${quanAv(w.inici)} a ${quanAv(w.fi)}.</span>
     ${[...w.textos].map(t=>`<q lang="${w.pais=='FR'?'fr':w.pais=='ES'?'es':'ca'}">${esc(t)}</q>`).join(' ')}<span class="mut">${PAIS_AV[w.pais][1]}, emès ${quanAv(w.emes)}.</span></li>`};
   const web='<a href="https://www.meteoalarm.org" target="_blank" rel="noopener">www.meteoalarm.org</a>';
-  return`<div class="avisos"><h3>Avisos oficials, 50 km al voltant</h3>
+  return`<div class="avisos"><h3>Avisos oficials, ${RADI} km al voltant</h3>
     ${A.fora?`<p class="noho">Aquest lloc no és a cap zona que jo sàpiga consultar. Mira ${web}.</p>`:A.falta?`<p class="noho">${avisFresc()?'No he pogut comprovar tots els avisos':'No he pogut llegir els avisos'}: no donis per fet que no n'hi ha. Mira ${web}.</p>`:!L.length?'<p>Ara mateix no n\'hi ha cap de publicat (de groc en amunt).</p>':''}
     ${avisFresc()&&AVIS.sense.length?`<p class="noho">Hi ha avisos en zones que no sé situar: ${esc(AVIS.sense.join(', '))}.</p>`:''}
     ${L.length?`<ul>${L.slice(0,8).map(una).join('')}</ul>${L.length>8?`<details><summary>${L.length-8} avisos més</summary><ul>${L.slice(8).map(una).join('')}</ul></details>`:''}`:''}
@@ -2734,9 +2736,9 @@ const horesDe=t=>Math.max(1,Math.round((Date.now()-t)/36e5));
 const DET={};let vol=0;
 async function tria(p){
   aturar();if(p.e>=4900)p.e=alcada(p.e,10);S.sel=p;S.det=null;const jo=++vol;
-  /* El cercle de 50 km sencer, deixant lloc al resum de dalt */
+  /* El cercle sencer, deixant lloc al resum de dalt */
   S.capa='tot';controls();map.invalidateSize(false);
-  map.fitBounds(L.latLng(p.lat,p.lon).toBounds(1e5),{paddingTopLeft:[8,innerWidth>900?125:innerWidth>600?130:100],paddingBottomRight:[8,innerWidth>600?30:70],animate:false});
+  map.fitBounds(L.latLng(p.lat,p.lon).toBounds(RADI*2e3),{paddingTopLeft:[8,innerWidth>900?125:innerWidth>600?130:100],paddingBottomRight:[8,innerWidth>600?30:70],animate:false});
   if(innerWidth<=900)$('zona').scrollIntoView();
   $('inici').hidden=true;$('detall').hidden=false;$('res').innerHTML='';
   $('detall').innerHTML=`<div class="cap"><h2>${esc(p.n)}</h2><button class="b2" data-a="tanca">Tanca</button></div><p class="mut">Consultant els models…</p>`;
@@ -2802,7 +2804,7 @@ const avisCims=()=>map.getZoom()<ZCIM||!cimMal?'':cimMal=='limit'?diari?` <b>${E
 /* A prop, el nom del cim a sota de l'etiqueta */
 const ambNom=(html,p)=>p.n?html.replace(/<\/div>$/,`<em class="nom">${esc(p.n.replace(/ \(.*\)$/,''))}</em></div>`):html;
 
-/* ---- Vista de 50 km: tot el que pot passar al voltant del cim triat en 12 o 24 h ---- */
+/* ---- Vista del radi: tot el que pot passar al voltant del cim triat en 12 o 24 h ---- */
 let RAD={k:'',v:[]};
 const mode50=()=>!!(S.sel&&S.det&&S.capa=='tot');
 const finestra=()=>[...Array(S.hores/3)].map((_,i)=>S.d*8+S.h+i).filter(i=>i<56);
@@ -2810,7 +2812,7 @@ const finestra=()=>[...Array(S.hores/3)].map((_,i)=>S.d*8+S.h+i).filter(i=>i<56)
 function delRadi(c){
   const k=c.lat+','+c.lon;if(RAD.k==k)return RAD.v;
   const v=[];
-  for(const p of TOTS){if(v.length>=24)break;const d=km(c,p);if(d>50||d<3||v.some(q=>km(q,p)<9))continue;v.push(p)}
+  for(const p of TOTS){if(v.length>=24)break;const d=km(c,p);if(d>RADI||d<2||v.some(q=>km(q,p)<RADI/5))continue;v.push(p)}
   RAD={k,v};return v;
 }
 /* cm de neu nova dins la finestra, o null si els models no hi arriben */
@@ -2839,7 +2841,7 @@ function perills(R){
   const {r,jo}=R,v=esc1(r.g,CV),G=GRAU[R.grau];
   const prec=jo.cm>=1?[`${jo.cm} cm`,'#1c62b0','de neu nova al cim']:r.mm>=.3?[`${Math.round(r.mm*10)/10} mm`.replace('.',','),'#1c62b0',r.t1<=1?'de neu al cim':'de pluja al cim']:r.v/r.n>=.3?['Possible','#1c62b0',`${r.v} de ${r.n} models en donen`]:['Gens','#2e7d32','ni pluja ni neu al cim'];
   return{
-    vent:{t:'Ràfega al cim',v:`${r.g} km/h`,f:v[1],c:v[2],n:R.vent!==jo?`al radi, ${R.falta?'almenys':'fins a'} ${R.vent.r.g}: ${esc(R.vent.q.n)}`:R.falta?'falten cims del voltant':'és el més ventós del radi'},
+    vent:{t:'Ràfega al cim',v:`${r.g} km/h`,f:v[1],c:v[2],n:R.vent!==jo?`al radi, ${R.falta?'almenys':'fins a'} ${R.vent.r.g}: ${esc(R.vent.q.n)}`:R.falta?'falten cims del voltant':R.amb.length?'és el més ventós del radi':'cap altre cim al radi'},
     fred:{t:'Sensació mínima',v:`${Math.round(r.s)} °C`.replace('-','−'),f:r.s<=-15?'#4b3a9c':r.s<0?'#1c62b0':'#2e7d32',c:'#fff',n:`temperatura ${T2(r)}`},
     neu:{t:'Pluja o neu',v:prec[0],f:prec[1],c:'#fff',n:prec[2]+(R.neu>=1&&R.neu>(jo.cm||0)?`; al radi, fins a ${R.neu} cm`:'')+(R.plou&&prec[0]=='Gens'?'; en algun cim del radi sí que n’hi pot haver':'')},
     allaus:R.grau?{t:'Allaus al radi',v:`Grau ${R.grau}`,f:G[1],c:G[2],n:G[0].toLowerCase()+(R.senseB?'; el butlletí no ho cobreix tot (lloc o hores)':', per sobre de 1.600 m')}
@@ -2853,7 +2855,7 @@ function avis50(R){
   const P=perills(R),ch=(x,t)=>`<span style="background:${x.f};color:${x.c}">${t}</span>`;
   /* La previsió és del lloc triat, encara que el mapa (o el botó «on soc») se n'hagi anat a un altre lloc */
   const fora=!map.getBounds().contains([R.p.lat,R.p.lon]);
-  return`<div class="cap50"><b>${esc(R.p.n)} (${R.p.e.toLocaleString('ca')} m), 50 km al voltant</b>${triaHores(true)}</div>${fora?`<div class="fora"><b>La previsió és d'un lloc que no es veu al mapa, a ${Math.round(km(R.p,{lat:map.getCenter().lat,lon:map.getCenter().lng}))} km del centre.</b> Toca el mapa per tenir la d'aquí. <button class="b2" data-a="veure">Mostra'l</button></div>`:''}<div class="gran">${quanF(R.ix)}.</div>
+  return`<div class="cap50"><b>${esc(R.p.n)} (${R.p.e.toLocaleString('ca')} m), ${RADI} km al voltant</b>${triaHores(true)}</div>${fora?`<div class="fora"><b>La previsió és d'un lloc que no es veu al mapa, a ${Math.round(km(R.p,{lat:map.getCenter().lat,lon:map.getCenter().lng}))} km del centre.</b> Toca el mapa per tenir la d'aquí. <button class="b2" data-a="veure">Mostra'l</button></div>`:''}<div class="gran">${quanF(R.ix)}.</div>
     <div class="chips">${xipsAvisos(R.p,R.ix)}${ch(P.vent,'Ràfega '+R.r.g)}${ch(P.fred,'Sensació '+P.fred.v)}${ch(P.neu,R.jo.cm>=1?'Neu '+P.neu.v:R.r.mm>=.3?P.neu.v:R.r.v/R.r.n>=.3?(R.r.t1<=1?'Pot nevar':'Pot ploure'):'Sec')}${ch(P.allaus,'Allaus '+(R.grau||(R.senseB?'?':'—')))}${R.tempesta?ch(P.temp,'Tempesta'):''}${R.r.fg?ch(P.boira,'Boira'):''}</div>
     ${faltaRadi(R)}<div class="gran">${hiHaVent()?escala():''}</div>`;
 }
@@ -2868,14 +2870,14 @@ function panel50(R){
   ${R.falta?`<p>${faltaRadi(R)}</p>`:''}
   <div class="rajoles">${Object.values(P).map(rj).join('')}
   ${calma?`<button class="rj ample" data-p="${TOTS.indexOf(calma.q)}" style="background:${['#2e7d32','#8a5a00','#b3161b','#47606b'][calma.r.q]}">${R.falta?`El més tranquil dels ${R.amb.length} cims que tinc`:calma.r.l>=2?'Tot el radi és advers. El menys dolent':'El més tranquil del radi'}<b>${esc(calma.q.n)}, ${calma.r.g} km/h</b>${EST[calma.r.q]}. ${calma.q.e} m, a ${Math.round(km(p,calma.q))} km. Toca per veure'l.</button>`:''}</div>
-  <p class="mut">${R.falta?'':`Radi: ${R.amb.length} cims comparats.`}</p>
+  <p class="mut">${R.falta?'':R.amb.length?`Radi: ${R.amb.length} ${R.amb.length>1?'cims comparats':'cim comparat'}.`:`No tinc cap cim a menys de ${RADI} km per comparar.`}</p>
   <div><h3>Ràfega al cim, cada 3 hores (km/h)</h3><div class="barres">${ix.map(i=>{const b=B[i];if(!b)return'<div></div>';const c=esc1(b.g,CV);return`<div><i style="height:${Math.round(18+(b.g||0)*.7)}px;background:${c[1]};color:${c[2]}">${b.g??'?'}</i>${ic(tipus(b,esNit(p,i>>3,i%8)))}<b>${gr(b.T)}</b><span class="mut">${i%8*3} h</span></div>`}).join('')}</div></div>
   </div>`;
 }
 /* Al mapa: el cercle i, a cada cim, el pitjor de la finestra */
 function pinta50(){
   const R=resum50(),p=S.sel,c=[p.lat,p.lon];
-  for(const [m,w,d] of [[5e4,2,'8 6'],[25e3,1,'2 6']])L.circle(c,{radius:m,interactive:false,fill:false,weight:w,dashArray:d,className:'radi'}).addTo(capa);
+  for(const [m,w,d] of [[RADI*1e3,2,'8 6'],[RADI*500,1,'2 6']])L.circle(c,{radius:m,interactive:false,fill:false,weight:w,dashArray:d,className:'radi'}).addTo(capa);
   demanaCims(delRadi(p).filter(q=>!viuC(q)));
   if(!R){$('avis').textContent='Cap model arriba a aquestes hores.';return}
   /* Sempre el triat i el més tranquil; després, de pitjor a millor */
