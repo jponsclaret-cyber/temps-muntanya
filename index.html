@@ -373,7 +373,7 @@ E|s|Puig de Massanella|39.8045|2.8530|1365
 E|s|Teide|28.2727|-16.6423|3715`.trim().split('\n').map(l=>{const [z,k,n,a,o,e]=l.split('|');return{z,k,n,lat:+a,lon:+o,e:+e}});
 const PRIO=['Aneto',"Pica d'Estats",'Pedraforca','Canigó','Puigmal','Vignemale','Mont Perdut','Midi d\'Ossau','Posets','Comapedrosa','Carlit',"Turó de l'Home",'Mont Caro','Sant Jeroni (Montserrat)','Mulhacén','Torre Cerredo','Almanzor','Peñalara','Moncayo','Teide'];
 const ORD=[...PTS].sort((a,b)=>{const f=p=>{const i=PRIO.indexOf(p.n);return i<0?99:i};return f(a)-f(b)});
-/* Més cims (© OpenStreetMap, ODbL): nom|lat|lon|altitud, de més a menys important */
+/* Més cims (© OpenStreetMap, ODbL): nom|lat|lon|altitud, de més a menys important. El Costabona ve de GeoNames */
 const CIMS=`Pico Maldito|42.6396|0.6413|3354
 Pico Plan de Marmorés / Marboré|42.6928|0.0116|3251
 Pic Perdiguère / Tuca de'l Perdiguero|42.6919|0.5189|3222
@@ -562,6 +562,7 @@ Montlude|42.7853|0.7587|2518
 Pic de Màniga|42.5058|1.3289|2517
 Puntal de Chía|42.5512|0.4206|2515
 Punda Escuellas|42.7056|-0.2164|2507
+Pic de Costabona|42.4168|2.3441|2465
 Roca Colom|42.4251|2.3188|2506
 Turó des Plaus de Boldís|42.6383|1.2889|2496
 Pic de Percanela|42.5896|1.4966|2495
@@ -3001,15 +3002,28 @@ let TROB=[];
 $('cerca').addEventListener('submit',async e=>{
   e.preventDefault();const q=$('q').value.trim();if(q.length<2)return;
   const net=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-  TROB=TOTS.filter(p=>net(p.n).includes(net(q))).slice(0,6).map(p=>({...p,t:`${p.n}, ${p.e} m`}));
-  $('res').innerHTML='<span class="mut">Buscant…</span>';
+  const T=TROB=TOTS.filter(p=>net(p.n).includes(net(q))).slice(0,6).map(p=>({...p,t:`${p.n}, ${p.e} m`}));
+  /* Els de la llista surten de seguida, sense esperar la xarxa */
+  const bot=()=>T.slice(0,8).map((p,i)=>`<button class="b2" data-r="${i}">${esc(p.t)}</button>`).join('');
+  $('res').innerHTML=bot()+`<span class="mut">${T.length?'Buscant més llocs…':'Buscant…'}</span>`;
   if(innerWidth<=600){$('q').blur();$('cerca').scrollIntoView({behavior:'smooth'})}
   let err='';
   try{
-    const r=await api('https://geocoding-api.open-meteo.com/v1/search?count=10&language=ca&name='+encodeURIComponent(q));
-    for(const x of r.results||[])if(['ES','FR','AD','PT'].includes(x.country_code)&&!/^(PPL|ADM)/.test(x.feature_code||'')&&!TROB.some(p=>Math.abs(p.lat-x.latitude)<.02&&Math.abs(p.lon-x.longitude)<.02))TROB.push({n:x.name,lat:+x.latitude.toFixed(4),lon:+x.longitude.toFixed(4),e:x.elevation>0&&x.elevation<9000?Math.round(x.elevation):0,t:[x.name,x.admin2||x.admin1,x.elevation?Math.round(x.elevation)+' m':''].filter(Boolean).join(', ')});
+    const busca=async t=>{
+      const r=await api('https://geocoding-api.open-meteo.com/v1/search?count=10&language=ca&name='+encodeURIComponent(t));
+      for(const x of r.results||[])if(['ES','FR','AD','PT'].includes(x.country_code)&&!/^(PPL|ADM)/.test(x.feature_code||'')&&!T.some(p=>Math.abs(p.lat-x.latitude)<.02&&Math.abs(p.lon-x.longitude)<.02))T.push({n:x.name,lat:+x.latitude.toFixed(4),lon:+x.longitude.toFixed(4),e:x.elevation>0&&x.elevation<9000?Math.round(x.elevation):0,t:[x.name,x.admin2||x.admin1,x.elevation?Math.round(x.elevation)+' m':''].filter(Boolean).join(', ')});
+    };
+    await busca(q);
+    /* El cercador només troba noms sencers: per «Costabona» no dona «Pic de Costabona». Si no ha sortit, es prova amb els noms habituals */
+    const te=p=>(' '+net(p.n).replace(/[^a-z0-9]+/g,' ')+' ').includes(' '+net(q).replace(/[^a-z0-9]+/g,' ').trim()+' ');
+    if(!T.some(te)&&!/^(pic|puig|coll|tossal|tuc|tuca|roc|roca|serra|pico|punta|turo|mont) /.test(net(q))){
+      const de=/^[aeiouh]/.test(net(q))?"d'":'de ';
+      await Promise.allSettled(['Pic ','Pic '+de,'Pic de la ','Puig ','Puig '+de,'Puig de la ','Coll '+de,'Tossal '+de,'Roc '+de].map(x=>busca(x+q)));
+      T.sort((a,b)=>te(b)-te(a));
+    }
   }catch{err='La cerca de llocs no respon. '}
-  $('res').innerHTML=TROB.length?TROB.slice(0,8).map((p,i)=>`<button class="b2" data-r="${i}">${esc(p.t)}</button>`).join(''):`<span class="mut">${err||`No trobo «${esc(q)}». `}Prova un altre nom o toca el lloc al mapa.</span>`;
+  if(T!==TROB)return; /* mentrestant s'ha buscat una altra cosa */
+  $('res').innerHTML=T.length?bot():`<span class="mut">${err||`No trobo «${esc(q)}». `}Prova un altre nom o toca el lloc al mapa.</span>`;
 });
 $('fonts').textContent=`Compara ${MODELS.length} models de ${MODELS.length} serveis meteorològics: ${MODELS.map(m=>`${m[1]} (${m[2]})`).join(', ')}. Météo-France arriba a 4 o 5 dies i DMI a 2 o 3; la resta, a 7.`;
 favorits();tot();carrega();carregaAllaus();carregaEstacions();carregaAvisos();
