@@ -121,6 +121,8 @@ a{color:inherit;text-underline-offset:3px}
 .ambtot .pin em.nom{color:#fff;text-shadow:0 0 2px #000,0 0 3px #000,0 0 4px #000}
 .lm{display:flex;flex-wrap:wrap;gap:1px 9px;font:600 13px/1.45 var(--t)}.lm span{display:flex;align-items:center;gap:4px}
 .lm i{width:15px;height:12px;border-radius:3px}.lm .rat{background:repeating-linear-gradient(135deg,#8b989c 0 2px,#fff 2px 4px);box-shadow:0 0 0 1px #5e6f74}
+.lm b.xr{background:#ecd34a;color:#101a1c;border-radius:3px;padding:0 3px;font-size:11px}
+.lm b.xp{background:#1c62b0;color:#fff;border-radius:3px;padding:0 3px;font-size:11px}
 .lm b.al{background:#ff9900;color:#182629;border-radius:3px;padding:0 3px;font-size:11px}
 /* Els 7 dies */
 #franja{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px 4px;padding:4px 6px 6px;border-top:1px solid var(--line);font-family:var(--t)}
@@ -2396,12 +2398,12 @@ let volG=0;
 function dibuixaGraus(pos){
   const jo=++volG,m=map.getSize(),pas=m.x<600?58:80,z=Math.min(12,Math.round(map.getZoom()));
   for(let y=pas*.6,n=0;y<m.y-14;y+=pas*.8,n++)for(let x=pas*(n%2?.95:.45);x<m.x-12;x+=pas){
-    if(pos.some(r=>Math.abs(r.x-x)<46&&y-r.y>-28&&y-r.y<36))continue;
+    if(pos.some(r=>Math.abs(r.x-x)<Math.max(46,(r.w||0)+18)&&y-r.y>-28&&y-r.y<36))continue;
     const l=map.containerPointToLatLng([x,y]),w=l.wrap(),q=node(w.lat,w.lng);if(q.f<.3)continue;
     const p=map.project(w,z).divideBy(256),c={z,x:Math.floor(p.x),y:Math.floor(p.y)};
     altura(c).then(A=>{
       const e=A[Math.floor((p.y-c.y)*NC)*NC+Math.floor((p.x-c.x)*NC)];
-      if(jo!=volG||S.capa!='temp'||!(e>.5))return; /* mar, o el mapa ja ha canviat */
+      if(jo!=volG||modeCamp!='temp'||!(e>.5))return; /* mar, o el mapa ja ha canviat */
       L.marker(l,{interactive:false,keyboard:false,zIndexOffset:-1000,icon:L.divIcon({className:'',html:`<div class="graus">${gr(q.t0-LR*e)}</div>`,iconSize:[0,0]})}).addTo(capa);
     }).catch(()=>{});
   }
@@ -2481,6 +2483,7 @@ function puntsCamp(){
     for(const o of OBS)if(o.o.neu!=null)P.push({lat:o.lat,lon:o.lon,e:o.e,cm:Math.max(0,o.o.neu),cota:0});
     return P;
   }
+  if(S.capa=='ara')return OBS.map(o=>({lat:o.lat,lon:o.lon,e:o.e,t0:o.o.T+LR*o.e}));
   if(!ALTDE)ALTDE=new Map(TOTS.map(p=>[clauC(p),p.e]));
   const F=PTS.map(p=>({lat:p.lat,lon:p.lon,e:p.e,B:DATA[p.n],N:viuN()?NEU.pts[p.n]:null}));
   for(const k in CC)if(Date.now()-CC[k].t<VIGENT&&ALTDE.get(k)){const [la,lo]=k.split(',');F.push({lat:+la,lon:+lo,e:ALTDE.get(k),B:CC[k].B,N:CC[k].N})}
@@ -2508,7 +2511,8 @@ function node(lat,lon){
     else{cm+=p.cm*w;if(p.cm>0){const k=w*p.cm;Wn+=k;cota+=p.cota*k;e+=p.e*k}}
   }
   if(!W)return{f:0};
-  return{f:Math.max(0,Math.min(1,(80-Math.sqrt(m))/25)),t0:t0/W,cm:cm/W,q:Wn?1:0,cota:Wn?cota/Wn:0,e:Wn?e/Wn:0};
+  /* Lluny de les estacions no es pinta: només n'hi ha a Catalunya */
+  return{f:Math.max(0,Math.min(1,S.capa=='ara'?(40-Math.sqrt(m))/15:(80-Math.sqrt(m))/25)),t0:t0/W,cm:cm/W,q:Wn?1:0,cota:Wn?cota/Wn:0,e:Wn?e/Wn:0};
 }
 function pintaRajola(r){
   const g=r.cv.getContext('2d'),D=g.createImageData(NC,NC),M=9,K=M-1,A=r.A,c=r.c,G=[];
@@ -2566,8 +2570,8 @@ const Camp=L.GridLayer.extend({createTile(c,done){
 }});
 let camp=null;
 function campMapa(){
-  modeCamp=S.capa=='tot'?'terra':S.capa=='temp'?'temp':S.capa=='cel'?'cel':S.capa=='neu'?(neuTipus?'terra':'neu'):'';
-  $('mapa').classList.toggle('ambtot',S.capa=='tot');$('mapa').classList.toggle('ambtemp',S.capa=='temp'||S.capa=='cel');$('mapa').classList.toggle('ambneu',S.capa=='neu');
+  modeCamp=S.capa=='tot'?'terra':S.capa=='temp'||S.capa=='ara'?'temp':S.capa=='cel'?'cel':S.capa=='neu'?(neuTipus?'terra':'neu'):'';
+  $('mapa').classList.toggle('ambtot',S.capa=='tot');$('mapa').classList.toggle('ambtemp',['temp','cel','ara'].includes(S.capa));$('mapa').classList.toggle('ambneu',S.capa=='neu');
   if(!modeCamp){if(camp&&map.hasLayer(camp)){map.removeLayer(camp);rajoles.clear()}clauCamp='';return}
   if(!camp){
     map.createPane('camp').style.zIndex=250;map.getPane('camp').style.pointerEvents='none';
@@ -2654,15 +2658,21 @@ function pintaAllaus(){
     :`${errBPA?"No he pogut llegir el butlletí d'allaus.":"Ara no hi ha cap butlletí d'allaus vigent."} Mira'l a <a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">bpa.icgc.cat</a>.`;
 }
 function pintaAra(pos,vis){
-  let t=0;
+  let t=0;const prop=map.getZoom()>=9,num=v=>String(Math.round(v*10)/10).replace('.',',');
+  /* De més alta a més baixa: si no hi caben totes, guanyen les de muntanya */
   for(const p of OBS){
-    if(p.e<1000||!vis.contains([p.lat,p.lon]))continue;
-    const q=map.latLngToContainerPoint([p.lat,p.lon]);
-    if(pos.some(r=>Math.abs(r.x-q.x)<92&&Math.abs(r.y-q.y)<36))continue;
-    pos.push(q);t=Math.max(t,+p.o.t);const [,f,c]=esc1(p.o.g||0,CV);
-    L.marker([p.lat,p.lon],{alt:p.n,icon:L.divIcon({className:'',html:`<div class="pin" style="background:${f};color:${c}">${gr(p.o.T)}${p.o.g!=null?` <small>${p.o.g} km/h</small>`:''}</div>`,iconSize:[0,0]})}).addTo(capa).bindTooltip(`${esc(p.n)}, ${p.e} m`,{direction:'top',offset:[0,-14]}).on('click',()=>tria({n:p.n,lat:p.lat,lon:p.lon,e:p.e}));
+    if(!vis.contains([p.lat,p.lon]))continue;
+    const q=map.latLngToContainerPoint([p.lat,p.lon]),{T,g,mm,neu}=p.o;t=Math.max(t,+p.o.t);
+    /* Mitja amplada segons el que hi ha escrit, perquè no s'encavalquin */
+    q.w=18+(g!=null?14:0)+(mm>=.5?24:0)+(prop&&neu>=1?15:0);if(prop)q.w=Math.max(q.w,42);
+    if(pos.some(r=>Math.abs(r.x-q.x)<r.w+q.w&&Math.abs(r.y-q.y)<(prop?38:26)))continue;
+    pos.push(q);const k=colorT(T),[,f,c]=esc1(g||0,CV);
+    const html=`<div class="pin" style="background:rgb(${k});color:${tinta(k)}">${gr(T)}${g!=null?`<b class="r" style="background:${f};color:${c}">${g}</b>`:''}${mm>=.5?`<b class="r nv">${num(mm)} mm</b>`:''}${prop&&neu>=1?`<b class="r" style="background:#fff;color:#182629">❄${Math.round(neu)}</b>`:''}</div>`;
+    L.marker([p.lat,p.lon],{alt:p.n,riseOnHover:true,icon:L.divIcon({className:'',html:prop?ambNom(html,p):html,iconSize:[0,0]})}).addTo(capa)
+      .bindTooltip(`${esc(p.n)}, ${p.e} m<br>${num(T)} °C${g!=null?`, ràfega ${g} km/h`:''}${mm>=.1?`, ${num(mm)} mm en 4 h`:''}${neu>=1?`, ${Math.round(neu)} cm de neu a terra`:''}`,{direction:'top',offset:[0,-14]}).on('click',()=>tria({n:p.n,lat:p.lat,lon:p.lon,e:p.e}));
   }
-  $('avis').innerHTML=OBS.length?`Mesurat a les estacions del Meteocat${t?', cap a les '+hhmm(new Date(t).getHours()+new Date(t).getMinutes()/60):''}<span class="llarg">: temperatura i ràfega de les últimes 2 hores. Estacions de Catalunya per sobre de 1.000 m</span>.`:errOBS?'No he pogut llegir les estacions del Meteocat. Ho torno a provar quan recarreguis la pàgina.':'Llegint les estacions…';
+  dibuixaGraus(pos);
+  $('avis').innerHTML=OBS.length?`<span class="lm"><span>Mesurat${t?' a les '+hhmm(new Date(t).getHours()+new Date(t).getMinutes()/60):''}</span><span><b class="r xr">45</b>ràfega km/h</span>${prop?'<span>❄ cm a terra</span>':''}<span><b class="r xp">mm</b>pluja en 4 h</span><span>sense requadre: estimat</span></span><span class="llarg">Estacions del Meteocat, només Catalunya: temperatura, ràfega màxima de les últimes 2 hores i pluja de les últimes 4. El color i els graus sense requadre són una estimació entre estacions segons l'altitud.</span>${escalaT()}${avisRelleu()}`:errOBS?'No he pogut llegir les estacions del Meteocat. Ho torno a provar quan recarreguis la pàgina.':'Llegint les estacions…';
 }
 map.on('moveend',()=>{pinta();if(!S.sel)llista()});
 map.on('click',e=>$('zona').classList.contains('obert')?tancaMenu():tria({n:'Punt del mapa',lat:+e.latlng.lat.toFixed(4),lon:+e.latlng.wrap().lng.toFixed(4)}));
