@@ -230,6 +230,8 @@ details ul{margin:0;padding-left:18px}
 #jo svg{width:24px;height:24px}
 .dib{width:30px;height:30px;transform:translate(-50%,-50%);opacity:.92;filter:drop-shadow(0 1px 2px #0007)}
 .dib svg{width:100%;height:100%}
+/* Graus estimats entre cims: sense requadre, per no confondre'ls amb els dels cims */
+.graus{width:max-content;transform:translate(-50%,-50%);font:800 15px/1 var(--t);color:#101a1c;text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 3px #fff,0 0 5px #fff}
 #jo[aria-busy=true]{opacity:.5}
 /* Telèfon: el mapa primer. Els botons viuen darrere d'un de sol */
 @media(max-width:600px),(pointer:coarse) and (max-height:500px){
@@ -296,7 +298,7 @@ details ul{margin:0;padding-left:18px}
       <li>Si apropes el mapa hi surten més cims; de molt a prop, amb el nom. La neu a terra mesurada i les allaus no canvien.</li>
       <li>Color del vent a «Cims»: és la mateixa ràfega prudent dels números, estesa al voltant de cada cim; entre cims és una estimació i lluny de qualsevol cim no es pinta. A «1.500 m» i «3.000 m» és vent mitjà, no ràfegues, del model alemany ICON, amb dades cada 60 km (cada 150 km lluny del Pirineu i Catalunya), i no s'ha comprovat amb cap estació.</li>
       <li>Neu: «nova prevista» suma la que donen els models des d'avui a les 0 h; no compta la que el vent mou ni la que es fon. «A terra ara» pinta on el satèl·lit ha vist neu; les xifres són mesures de les estacions del Meteocat. No substitueix el butlletí d'allaus.</li>
-      <li>Colors de temperatura i neu: els models donen el valor als cims i la pàgina el reparteix pel terreny segons l'altitud (6,5 °C menys cada 1.000 m), amb el relleu de <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a>. A «Neu, a terra ara», on hi ha neu ve d'imatges de satèl·lit dels últims 8 dies (VIIRS, <a href="https://earthdata.nasa.gov/gibs" target="_blank" rel="noopener">NASA GIBS; imatges de NASA EOSDIS Global Imagery Browse Services) i la quantitat, del gruix que calculen els models, que a la primavera pot quedar molt curt. És una estimació, no una mesura, i no s'ha comprovat amb estacions. A la neu, «ratllat» vol dir que no hi ha dades.</li>
+      <li>Colors de temperatura i neu, i graus sense requadre: els models donen el valor als cims i la pàgina el reparteix pel terreny segons l'altitud (6,5 °C menys cada 1.000 m), amb el relleu de <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a>. A «Neu, a terra ara», on hi ha neu ve d'imatges de satèl·lit dels últims 8 dies (VIIRS, <a href="https://earthdata.nasa.gov/gibs" target="_blank" rel="noopener">NASA GIBS; imatges de NASA EOSDIS Global Imagery Browse Services) i la quantitat, del gruix que calculen els models, que a la primavera pot quedar molt curt. És una estimació, no una mesura, i no s'ha comprovat amb estacions. A la neu, «ratllat» vol dir que no hi ha dades.</li>
       <li>Avisos oficials: AEMET, Météo-France (6 departaments del Pirineu) i Andorra, a través d'<a href="https://www.meteoalarm.org" target="_blank" rel="noopener">EUMETNET – MeteoAlarm</a>. No inclou els del Meteocat. Es tornen a llegir cada 5 minuts amb la pàgina oberta. Un avís groc dona precaució; taronja o vermell, advers. Les zones són les d'AEMET i els contorns dels departaments (france-geojson), simplificats: a la ratlla entre dues zones compten les dues.</li>
       <li>Allaus: butlletí de l'<a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">ICGC</a>, només Catalunya. Per sobre de 1.600 m i de novembre a maig, si no n'hi ha, surt precaució. Mesures: estacions del Meteocat, dades obertes de la Generalitat.</li>
       <li>És una ajuda per decidir, no una garantia: un temps favorable no vol dir que la ruta sigui segura.</li>
@@ -2221,7 +2223,7 @@ function ventMapa(){
 function peu(){
   const q=`${nomDia(S.d)} de ${S.h*3} a ${S.h*3+3} h`;
   const vent=S.capa!='vent'?'':hiHaVent()?(niv==3?' Color: la ràfega als cims (entre cims, estimada).':''):ventMal&&niv!=3?' El vent en moviment no ha arribat.':'';
-  if(S.capa=='temp')return`<span class="llarg">Temperatura, ${q}. Color: estimada a l'altitud del terreny a partir de la que donen els models als cims (amb inversió o boira, les valls poden ser més fredes). Sense color: mar o sense dades.</span>${escalaT()}${avisRelleu()}`;
+  if(S.capa=='temp')return`<span class="llarg">Temperatura, ${q}. Color: estimada a l'altitud del terreny a partir de la que donen els models als cims (amb inversió o boira, les valls poden ser més fredes). Números sense requadre: la mateixa estimació. Sense color: mar o sense dades.</span>${escalaT()}${avisRelleu()}`;
   if(S.capa=='cel')return`<span class="llarg">Sol i núvols, ${q}. Estimat a partir dels models als cims. No diu a quina altura són els núvols: un cim pot quedar per sobre d'un mar de núvols.</span>${escalaCel()}${avisRelleu()}`;
   if(S.capa!='tot')return`<span class="llarg">${CAPES[S.capa]}, ${q}. ${PEU[S.capa]}.${vent}</span>${S.capa=='vent'&&niv!=3&&hiHaVent()?`<b>Color i línies: vent mitjà ${NIV[niv][1]}, no la ràfega dels cims.</b>`:''}${hiHaVent()?escala():''}`;
   return`<span class="lm"><span><i style="background:#fff;box-shadow:0 0 0 1px #5e6f74"></i>neu a terra ara</span><span><i class="rat"></i>dubtós</span><span><i style="background:#ee8018"></i>vent +40</span><span><i style="background:#c81a1c"></i>+60</span>${BPA?'<span><b class="r al">▲</b>allaus</span>':''}</span><span class="llarg">${q[0].toUpperCase()+q.slice(1)}. Vent: ràfega prudent en km/h, estimada entre cims. Vora vermella: dia advers de 9 a 18 h. Neu: satèl·lit, ${diaCurt(DIES_SAT-1)}–avui; no és la del dia triat.</span>${satMal?' <b>No arriben les imatges del satèl·lit: no sé on hi ha neu.</b>':''}${avisRelleu()}${AVIS.provat&&(!avisFresc()||Object.keys(AVIS.ok).length<3)?' <b>Avisos oficials: no els puc comprovar.</b>':''}`;
@@ -2387,6 +2389,21 @@ function dibuixaTemps(pos,F){
     const l=map.containerPointToLatLng([x,y]),lo=l.wrap().lng;let q=null,m2=1600;
     for(const p of F){const d2=kmQ(l.lat,lo,p);if(d2<m2&&p.B[i]){m2=d2;q=p}}
     if(q)fora(L.marker(l,{interactive:false,keyboard:false,zIndexOffset:-1000,icon:L.divIcon({className:'',html:`<div class="dib">${ic(tipus(q.B[i],esNit({lat:l.lat,lon:lo},S.d,S.h)))}</div>`,iconSize:[0,0]})}).addTo(capa));
+  }
+}
+/* Graus repartits pel mapa on no hi ha cap cim: el mateix càlcul que el color de sota, amb l'altitud d'aquell punt */
+let volG=0;
+function dibuixaGraus(pos){
+  const jo=++volG,m=map.getSize(),pas=m.x<600?58:80,z=Math.min(12,Math.round(map.getZoom()));
+  for(let y=pas*.6,n=0;y<m.y-14;y+=pas*.8,n++)for(let x=pas*(n%2?.95:.45);x<m.x-12;x+=pas){
+    if(pos.some(r=>Math.abs(r.x-x)<46&&y-r.y>-28&&y-r.y<36))continue;
+    const l=map.containerPointToLatLng([x,y]),w=l.wrap(),q=node(w.lat,w.lng);if(q.f<.3)continue;
+    const p=map.project(w,z).divideBy(256),c={z,x:Math.floor(p.x),y:Math.floor(p.y)};
+    altura(c).then(A=>{
+      const e=A[Math.floor((p.y-c.y)*NC)*NC+Math.floor((p.x-c.x)*NC)];
+      if(jo!=volG||S.capa!='temp'||!(e>.5))return; /* mar, o el mapa ja ha canviat */
+      L.marker(l,{interactive:false,keyboard:false,zIndexOffset:-1000,icon:L.divIcon({className:'',html:`<div class="graus">${gr(q.t0-LR*e)}</div>`,iconSize:[0,0]})}).addTo(capa);
+    }).catch(()=>{});
   }
 }
 /* ---- Els 7 dies de la zona que es veu al mapa ---- */
@@ -2621,6 +2638,7 @@ function pinta(){
     m.on('click',()=>tria(p));
   }
   if(S.capa=='cel')dibuixaCel(pos);
+  if(S.capa=='temp')dibuixaGraus(pos);
   if(S.capa=='tot')dibuixaTemps(pos,[...PTS.filter(p=>DATA[p.n]).map(p=>({...p,B:DATA[p.n]})),...amb]);
   if(carregant!=1)$('avis').innerHTML=peu()+avisCims();
 }
